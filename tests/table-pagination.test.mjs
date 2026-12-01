@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createElement as h,Children,Fragment} from 'react';
+import {tablePage,tableCardChildren} from '../lib/table-cards.mjs';
+const fixture=count=>[h('thead',{key:'head'},h('tr',null,h('th',null,'ID'),h('th',null,'Name'))),h('tbody',{key:'body'},Array.from({length:count},(_,i)=>h('tr',{key:i},h('td',null,i),h('td',null,'Person '+i))))];
+const body=value=>Children.toArray(value).find(section=>section.type==='tbody');
+test('long tables render a bounded page and retain mobile header labels',()=>{const page=tablePage(fixture(105),1);assert.equal(page.total,105);assert.equal(page.pages,3);const rows=Children.toArray(body(tableCardChildren(page.children)).props.children);assert.equal(rows.length,40);const cells=Children.toArray(rows[0].props.children);assert.equal(cells[0].props.children,40);assert.equal(cells[0].props['data-label'],'ID');assert.equal(cells[1].props['data-label'],'Name');});
+test('filtering to fewer rows clamps the page instead of producing an empty directory',()=>{const page=tablePage(fixture(7),5);assert.equal(page.page,0);assert.equal(Children.toArray(body(page.children).props.children).length,7);});
+test('the last page and fragment-wrapped tables keep every remaining record',()=>{const page=tablePage(h(Fragment,null,fixture(85)),2);assert.equal(page.page,2);assert.equal(Children.toArray(body(page.children).props.children).length,5);});
+test('empty tables and existing empty-state rows remain valid',()=>{assert.equal(tablePage(fixture(0)).total,0);const rows=h('tbody',null,h('tr',null,h('td',{colSpan:2},'No records')));assert.equal(tablePage([fixture(0)[0],rows]).total,1);});

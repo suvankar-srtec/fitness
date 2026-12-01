@@ -1,7 +1,32 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {requestApi,clearApiReadCache} from '../lib/api-client.mjs';
+import {requestApi,clearApiReadCache,cancelScreenReads} from '../lib/api-client.mjs';
 const response=(status,data)=>({status,ok:status>=200&&status<300,json:async()=>data});
+
+test('leaving a menu aborts its read without retries, recovery warnings or stuck loading',async()=>{
+ const originalWindow=globalThis.window,originalFetch=globalThis.fetch,events=[];
+ const {pendingLoading}=await import('../lib/loading-state.mjs');let calls=0;
+ globalThis.window={dispatchEvent:event=>events.push(event.type)};
+ globalThis.fetch=(_url,{signal})=>{calls++;return new Promise((_resolve,reject)=>signal.addEventListener('abort',()=>reject(Object.assign(new Error('aborted'),{name:'AbortError'})),{once:true}));};
+ clearApiReadCache();
+ try{const read=requestApi('leads');const rejected=assert.rejects(read,error=>error.code==='REQUEST_CANCELLED');cancelScreenReads();await rejected;assert.equal(calls,1);assert.equal(pendingLoading(),0);assert.equal(events.includes('gym-connection-issue'),false);}
+ finally{cancelScreenReads();clearApiReadCache();globalThis.fetch=originalFetch;if(originalWindow===undefined)delete globalThis.window;else globalThis.window=originalWindow;}
+});
+
+test('a late cancelled read cannot overwrite the destination menu snapshot',async()=>{
+ const originalWindow=globalThis.window,originalFetch=globalThis.fetch;let finishOld,calls=0;
+ globalThis.window={dispatchEvent(){}};
+ globalThis.fetch=()=>++calls===1?new Promise(resolve=>{finishOld=resolve;}):Promise.resolve(response(200,[{version:'new'}]));clearApiReadCache();
+ try{const old=requestApi('plans');const rejected=assert.rejects(old,error=>error.code==='REQUEST_CANCELLED');cancelScreenReads();assert.deepEqual(await requestApi('plans'),[{version:'new'}]);finishOld(response(200,[{version:'old'}]));await rejected;assert.deepEqual(await requestApi('plans'),[{version:'new'}]);assert.equal(calls,2);}
+ finally{cancelScreenReads();clearApiReadCache();globalThis.fetch=originalFetch;if(originalWindow===undefined)delete globalThis.window;else globalThis.window=originalWindow;}
+});
+
+test('menu cancellation leaves shared workspace and authorization reads running',async()=>{
+ const originalWindow=globalThis.window,originalFetch=globalThis.fetch;const finish=[];
+ globalThis.window={dispatchEvent(){}};globalThis.fetch=(_url,options)=>new Promise(resolve=>{finish.push(()=>{assert.equal(options.signal.aborted,false);resolve(response(200,{}));});});clearApiReadCache();
+ try{const workspace=requestApi('workspace'),me=requestApi('me');cancelScreenReads();finish.forEach(resolve=>resolve());await Promise.all([workspace,me]);}
+ finally{clearApiReadCache();globalThis.fetch=originalFetch;if(originalWindow===undefined)delete globalThis.window;else globalThis.window=originalWindow;}
+});
 test('temporary read errors recover without surfacing a stale failure',async()=>{
  let calls=0;const result=await requestApi('plans','GET',undefined,{fetcher:async()=>++calls===1?response(503,{error:'Unavailable'}):response(200,[{id:1}]),wait:async()=>{}});
  assert.deepEqual(result,[{id:1}]);assert.equal(calls,2);
@@ -23,10 +48,17 @@ test('expired scan session notifies the UI once, includes cookies and never retr
  }finally{if(original===undefined)delete globalThis.window;else globalThis.window=original;}
 });
 
-test('concurrent browser reads share one request but completed reads are refreshed',async()=>{
+test('concurrent authorization reads share one request but completed checks always refresh',async()=>{
  const previousWindow=globalThis.window,previousFetch=globalThis.fetch;globalThis.window={};let count=0,release;
  globalThis.fetch=()=>{count++;return new Promise(resolve=>{release=()=>resolve(response(200,[]));});};
- try{const a=requestApi('plans'),b=requestApi('plans');assert.equal(count,1);release();await Promise.all([a,b]);const c=requestApi('plans');assert.equal(count,2);release();await c;}finally{globalThis.fetch=previousFetch;if(previousWindow===undefined)delete globalThis.window;else globalThis.window=previousWindow;}
+ try{const a=requestApi('me'),b=requestApi('me');assert.equal(count,1);release();await Promise.all([a,b]);const c=requestApi('me');assert.equal(count,2);release();await c;}finally{globalThis.fetch=previousFetch;if(previousWindow===undefined)delete globalThis.window;else globalThis.window=previousWindow;}
+});
+
+test('recent menu results are reused but a confirmed edit fetches updated data',async()=>{
+ const originalWindow=globalThis.window,originalFetch=globalThis.fetch;let calls=0;
+ globalThis.window={dispatchEvent(){}};globalThis.fetch=async(_url,options)=>options.method==='GET'?response(200,[{version:++calls}]):response(200,{ok:true});clearApiReadCache();
+ try{assert.equal((await requestApi('plans'))[0].version,1);assert.equal((await requestApi('plans'))[0].version,1);await requestApi('plans','PATCH',{id:1});assert.equal((await requestApi('plans'))[0].version,2);}
+ finally{clearApiReadCache();globalThis.fetch=originalFetch;if(originalWindow===undefined)delete globalThis.window;else globalThis.window=originalWindow;}
 });
 
 test('ID reservations recover from temporary failures with a bounded timeout',async()=>{

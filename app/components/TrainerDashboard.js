@@ -1,4 +1,5 @@
 'use client';
+import useNavigationReads from '../hooks/useNavigationReads';
 import DashboardBackButton from './DashboardBackButton';
 import useDashboardBack from '../hooks/useDashboardBack';
 import {useEffect,useState} from 'react';import {requestApi} from '../../lib/api-client.mjs';import {beginLoading} from '../../lib/loading-state.mjs';
@@ -8,6 +9,7 @@ import GymBrand from './GymBrand';import NavigationLogoCard from './NavigationLo
 import SidebarLogout from './SidebarLogout';import SidebarMenu from './SidebarMenu';import StaffQrButton from './StaffQrButton';import ContactDetails from './ContactDetails';import MembershipValidity from './MembershipValidity';import useWorkspaceRefresh from '../hooks/useWorkspaceRefresh';import {MessageNotice} from './MessagePopup';
 export default function TrainerDashboard({user,onSignOut}){
  const [view,setView]=useState('dashboard'),[members,setMembers]=useState([]),[query,setQuery]=useState(''),[error,setError]=useState(''),[passMember,setPassMember]=useState(null),[passUrl,setPassUrl]=useState('');
+ useNavigationReads('trainer:'+user.id+':'+view);
  useDashboardBack(view!=='dashboard',()=>{setView('dashboard');setPassMember(null);});
  async function load(options){try{setMembers(await requestApi('trainer-workspace','GET',undefined,options));setError('');}catch(e){setError(e.message);}}
  useEffect(()=>{load();},[user.id]);useWorkspaceRefresh(true,load);

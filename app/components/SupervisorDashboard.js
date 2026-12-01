@@ -1,4 +1,5 @@
 'use client';
+import useNavigationReads from '../hooks/useNavigationReads';
 import useDashboardBack from '../hooks/useDashboardBack';
 import NavigationIcon from './NavigationIcon';
 import {MessageNotice} from './MessagePopup';
@@ -20,6 +21,7 @@ export default function SupervisorDashboard({user,onSignOut,error}){
  const [attendanceQuery,setAttendanceQuery]=useState('');
  const [summary,setSummary]=useState({totalMembers:0,joinedThisMonth:0});
  const [view,setView]=useState('dashboard'),[records,setRecords]=useState([]),[loading,setLoading]=useState(true),[loadError,setLoadError]=useState(''),[refreshKey,setRefreshKey]=useState(0);
+ useNavigationReads('employee:'+user.id+':'+view);
  useEffect(()=>{
   if(view==='attendance')return;
   let current=true,pending=false,firstLoad=true;

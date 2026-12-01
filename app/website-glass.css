@@ -121,6 +121,19 @@
   .workspace-topbar h1,.welcome h2,[class*="AdminHome_welcome__"] h2
  ) {color:#145cc2!important;}
 }
+
+/* A nested blur allocates another composited surface for the same pixels.
+   Share the outer card's glass while retaining translucent nested colors. */
+@media screen {
+ :root[data-gym-theme] body:not(:has(.native-app-navigation)) .app main [data-card-surface] [data-card-surface] {
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+ }
+}
+.table-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;font-size:13px;color:#405975;flex-wrap:wrap}
+.table-pagination>div{display:flex;gap:8px}
+.table-pagination button{min-height:40px;padding:8px 13px;white-space:nowrap}
+@media print{.table-pagination{display:none}}
 @media (max-width:850px) {
  /* Avoid blurring each row on mobile; still keep glass surface effect. */
  :root[data-gym-theme] body:not(:has(.native-app-navigation)) .app :is(

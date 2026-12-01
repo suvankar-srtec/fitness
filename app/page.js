@@ -1,4 +1,5 @@
 'use client';
+import useNavigationReads from './hooks/useNavigationReads';
 import ResponsiveTable from './components/ResponsiveTable';
 import useDashboardBack from './hooks/useDashboardBack';
 import {MessageNotice,confirmMessage,showMessage} from './components/MessagePopup';
@@ -97,6 +98,7 @@ export default function Home() {
  const [managerRegistration,setManagerRegistration]=useState(null);
  const [supervisors,setSupervisors]=useState([]),[tab,setTab]=useState('dashboard'),[kind,setKind]=useState('members');
  useDashboardBack(!!me&&['admin','manager','superadmin'].includes(me.role)&&tab!=='dashboard',()=>{setTab('dashboard');setQuery('');setModal(false);setPlanOpen(false);setEditingStaff(null);setViewingEmployee(null);setShoppingMember(null);setRenewingMember(null);});
+ useNavigationReads('management:'+me?.id+':'+tab);
  const staff=(owner&&tab!=='all-members')||tab==='supervisors'||tab==='managers'||tab==='employees';
  useEffect(()=>{if(['admin','manager'].includes(me?.role)&&tab==='users'){setTab('supervisors');setQuery('');}},[me?.role,tab]);
  async function openCreate(type){setSupervisorGymId('');setEditingMember(null);if(type==='add-manager'&&me.role!=='admin'||type==='admins'&&!canCreateGymAdmin(me)||type==='superadmins'||type==='supervisors'&&owner||type==='managers'&&!['admin','manager'].includes(me.role))return;setKind(type);setManagerRegistration(null);setModal(true);setFormError('');if(type==='managers'){setBusy(true);try{setManagerRegistration(await api('manager-registration','POST',{}));}catch(error){setFormError(error.message);}finally{setBusy(false);}}}
