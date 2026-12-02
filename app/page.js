@@ -78,7 +78,7 @@ export default function Home() {
  useProfileRefresh(me?.id,setMe);
  useEffect(()=>{
   if(!me)return;
-  const expired=()=>{loadRun.current++;setMe(null);setShoppingMember(null);setRenewingMember(null);setModal(false);setPlanOpen(false);setEditingStaff(null);setBusy(false);setError('Session expired. Please sign in again.');};
+  const expired=()=>{loadRun.current++;setMe(null);setShoppingMember(null);setRenewingMember(null);setModal(false);setPlanOpen(false);setEditingStaff(null);setBusy(false);setError('Please sign in to continue.');};
   window.addEventListener('gym-session-expired',expired);
   return()=>window.removeEventListener('gym-session-expired',expired);
  },[me]);
