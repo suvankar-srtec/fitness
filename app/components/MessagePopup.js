@@ -1,13 +1,14 @@
 'use client';
 import {Children,isValidElement,useEffect,useRef,useState} from 'react';
 import styles from './MessagePopup.module.css';
+import {isSilentCancellation} from '../../lib/silent-notices.mjs';
 const eventName='gym-message';
-export function showMessage(message){window.dispatchEvent(new CustomEvent(eventName,{detail:{message:String(message)}}));}
+export function showMessage(message){if(!message||isSilentCancellation(message))return;window.dispatchEvent(new CustomEvent(eventName,{detail:{message:String(message)}}));}
 export function confirmMessage(message){return new Promise(resolve=>window.dispatchEvent(new CustomEvent(eventName,{detail:{message,resolve}})));}
 function textContent(value){return Children.toArray(value).map(child=>isValidElement(child)?textContent(child.props.children):String(child)).join(' ').trim();}
 export function MessageNotice({children}){
  const message=textContent(children);
- useEffect(()=>{if(message)window.dispatchEvent(new CustomEvent(eventName,{detail:{message,content:children}}));},[message]);
+ useEffect(()=>{if(message&&!isSilentCancellation(message))window.dispatchEvent(new CustomEvent(eventName,{detail:{message,content:children}}));},[message]);
  return null;
 }
 export default function MessagePopup(){
@@ -15,7 +16,7 @@ export default function MessagePopup(){
  const dialog=useRef(null),returnFocus=useRef(null);
  const active=messages[0];
  useEffect(()=>{
-  const enqueue=event=>{const item=event.detail;if(!item?.message)return;setMessages(previous=>!item.resolve&&previous.some(entry=>entry.message===item.message)?previous:[...previous,item]);};
+  const enqueue=event=>{const item=event.detail;if(!item?.message||!item.resolve&&isSilentCancellation(item))return;setMessages(previous=>!item.resolve&&previous.some(entry=>entry.message===item.message)?previous:[...previous,item]);};
   let validating=false;
   const invalid=event=>{event.preventDefault();if(validating)return;validating=true;queueMicrotask(()=>{validating=false;});const input=event.target;window.dispatchEvent(new CustomEvent(eventName,{detail:{message:input.validationMessage,target:input}}));};
   window.addEventListener(eventName,enqueue);document.addEventListener('invalid',invalid,true);

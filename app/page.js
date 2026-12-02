@@ -1,4 +1,5 @@
 'use client';
+import {isSilentCancellation} from '../lib/silent-notices.mjs';
 import useNavigationReads from './hooks/useNavigationReads';
 import ResponsiveTable from './components/ResponsiveTable';
 import useDashboardBack from './hooks/useDashboardBack';
@@ -111,11 +112,11 @@ export default function Home() {
    const data=await api('workspace','GET',undefined,options);
    if(run!==loadRun.current)return;
    applyWorkspace(user,data);
-  }catch(error){if(run===loadRun.current&&!options?.silent)setError(error.message);}
+  }catch(error){if(run===loadRun.current&&!options?.silent&&!isSilentCancellation(error))setError(error.message);}
   finally{if(run===loadRun.current)setDataLoading(false);}
  }
  async function retryLoad(){setBusy(true);try{await load(me);}catch(e){setError(e.message);}finally{setBusy(false);}}
- useEffect(()=>{let active=true;const run=++loadRun.current,controller=new AbortController();readStartup(user=>{if(!active)return;if(user.role==='admin')void import('./components/AdminHome');setMe(user);setLoading(false);setDataLoading(['admin','manager','superadmin'].includes(user.role));},{signal:controller.signal}).then(({profile,workspace})=>{if(active&&run===loadRun.current&&workspace)applyWorkspace(profile,workspace);}).catch(error=>{if(active&&error.status!==401)setError(error.message);}).finally(()=>{if(active){setLoading(false);setDataLoading(false);}});return()=>{active=false;controller.abort();};},[]);
+ useEffect(()=>{let active=true;const run=++loadRun.current,controller=new AbortController();readStartup(user=>{if(!active)return;if(user.role==='admin')void import('./components/AdminHome');setMe(user);setLoading(false);setDataLoading(['admin','manager','superadmin'].includes(user.role));},{signal:controller.signal}).then(({profile,workspace})=>{if(active&&run===loadRun.current&&workspace)applyWorkspace(profile,workspace);}).catch(error=>{if(active&&error.status!==401&&!isSilentCancellation(error))setError(error.message);}).finally(()=>{if(active){setLoading(false);setDataLoading(false);}});return()=>{active=false;controller.abort();};},[]);
  // Retry can recover a failed initial session read without reloading or losing dashboard state.
  useEffect(()=>{if(me)return;let active=true;const retry=()=>{api('me','GET',undefined,{silent:true}).then(async user=>{if(!active)return;setMe(user);setError('');setDataLoading(true);await load(user,{silent:true});}).catch(error=>{if(active&&error.status!==401)setError(error.message);}).finally(()=>{if(active)setDataLoading(false);});};window.addEventListener('gym-connection-retry',retry);return()=>{active=false;window.removeEventListener('gym-connection-retry',retry);};},[me]);
  useEffect(()=>{if((!modal&&!planOpen)||(modal&&kind==='members'))return;const handler=e=>{if(e.key==='Escape'&&!busy){setModal(false);setPlanOpen(false);}};document.addEventListener('keydown',handler);return()=>document.removeEventListener('keydown',handler);},[modal,planOpen,busy,kind]);

@@ -1,3 +1,4 @@
+import {isSilentCancellation} from '../lib/silent-notices.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {requestApi,clearApiReadCache,cancelScreenReads} from '../lib/api-client.mjs';
@@ -9,7 +10,7 @@ test('leaving a menu aborts its read without retries, recovery warnings or stuck
  globalThis.window={dispatchEvent:event=>events.push(event.type)};
  globalThis.fetch=(_url,{signal})=>{calls++;return new Promise((_resolve,reject)=>signal.addEventListener('abort',()=>reject(Object.assign(new Error('aborted'),{name:'AbortError'})),{once:true}));};
  clearApiReadCache();
- try{const read=requestApi('leads');const rejected=assert.rejects(read,error=>error.code==='REQUEST_CANCELLED');cancelScreenReads();await rejected;assert.equal(calls,1);assert.equal(pendingLoading(),0);assert.equal(events.includes('gym-connection-issue'),false);}
+ try{const read=requestApi('leads');const rejected=assert.rejects(read,error=>error.code==='REQUEST_CANCELLED'&&error.silent===true&&isSilentCancellation(error)&&isSilentCancellation(error.message+' Retry'));cancelScreenReads();await rejected;assert.equal(calls,1);assert.equal(pendingLoading(),0);assert.equal(events.includes('gym-connection-issue'),false);}
  finally{cancelScreenReads();clearApiReadCache();globalThis.fetch=originalFetch;if(originalWindow===undefined)delete globalThis.window;else globalThis.window=originalWindow;}
 });
 
