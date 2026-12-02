@@ -1,3 +1,4 @@
+import {ensurePlanDiscountSchema} from './plan-discount-schema.mjs';
 import {ensurePlanCategorySchema} from './plan-category-schema.mjs';
 import {ensureTrainerSchema} from './trainer-schema.mjs';
 import {ensureAnnouncementsSchema} from './announcements-schema.mjs';
@@ -80,6 +81,7 @@ await ensureMemberWelcomeSchema(sql);
 await ensureMembershipIntegrity(sql);
 await ensureRenewalOptionsSchema(sql);
 await ensureMembershipAddonsSchema(sql);
+await ensurePlanDiscountSchema(sql);
 await migratePublicIds(sql);
 const password=await hashPassword('sp00');
 await sql`INSERT INTO users(public_id,name,password,role,gym_name,created_by) VALUES('sp00','Main Superadmin',${password},'superadmin',NULL,NULL) ON CONFLICT(public_id) DO NOTHING`;

@@ -1221,3 +1221,23 @@ body .followup-dialog .followup-edit button{flex:0 0 auto!important;min-width:64
 :root[data-gym-theme] body dialog.native-app-drawer[open] .native-drawer-bottom{display:flex!important;flex-direction:column!important;gap:6px!important}
 :root[data-gym-theme] body dialog.native-app-drawer[open] .native-drawer-bottom>.sidebar-logout{margin:0!important}
 :root[data-gym-theme] body dialog.native-app-drawer[open] .native-drawer-bottom>.nav-brand-credit{margin:0!important;padding:2px 6px!important;text-align:center!important}
+
+/* Plan pricing: aligned desktop columns, stacked fields on narrow screens. */
+body .member-registration .member-plan-info-table .plan-info-name-column{width:26%}
+@media(max-width:850px){
+ body .member-registration .member-plan-info-table,body .member-registration .member-plan-info-table tbody,body .member-registration .member-plan-info-table tbody tr{display:block!important;width:100%!important}
+ body .member-registration .member-plan-info-table colgroup,body .member-registration .member-plan-info-table thead{display:none!important}
+ body .member-registration .member-plan-info-table tbody tr{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ body .member-registration .member-plan-info-table td{display:block!important;min-width:0;padding:9px!important;font-size:13px!important}
+ body .member-registration .member-plan-info-table td:first-child{grid-column:1/-1}
+ body .member-registration .member-plan-info-table td::before{display:block;margin-bottom:6px;font-size:12px;font-weight:600;color:#405975}
+ body .member-registration .member-plan-info-table td:nth-child(1)::before{content:'Plan'}
+ body .member-registration .member-plan-info-table td:nth-child(2)::before{content:'Duration'}
+ body .member-registration .member-plan-info-table td:nth-child(3)::before{content:'Amount (INR)'}
+ body .member-registration .member-plan-info-table td:nth-child(4)::before{content:'Discount (INR)'}
+ body .member-registration .member-plan-info-table td:nth-child(5)::before{content:'Valid from'}
+ body .member-registration .member-plan-info-table td:nth-child(6)::before{content:'Valid to'}
+ body .member-registration .member-plan-info-table :is(input,select){font-size:13px!important;padding:7px!important}
+}
+
+.plan-custom-fields{margin-top:16px;padding:14px;border:1px solid #cfdef1;border-radius:10px;background:#edf4ff}.plan-custom-fields-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.plan-custom-field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}.plan-custom-field-grid label,.plan-custom-field-create label{display:flex;flex-direction:column;gap:6px;min-width:0}.plan-custom-field-create{display:flex;align-items:flex-end;gap:10px;margin-top:12px}.plan-custom-field-create label{flex:1}.plan-custom-fields input{width:100%;box-sizing:border-box}.plan-custom-fields p{font-size:13px}@media(max-width:600px){.plan-custom-field-grid{grid-template-columns:minmax(0,1fr)}.plan-custom-fields-heading{flex-wrap:wrap}}

@@ -1,0 +1,10 @@
+'use client';
+import {useEffect,useState} from 'react';
+import {requestApi} from '../../lib/api-client.mjs';
+export default function MemberPlanCustomFields({adminId,canManage,enabled,values,onChange}){
+ const [fields,setFields]=useState([]),[label,setLabel]=useState(''),[adding,setAdding]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[retry,setRetry]=useState(0);
+ const endpoint='plan-custom-fields'+(adminId?'?adminId='+adminId:'');
+ useEffect(()=>{if(!enabled)return;let active=true;requestApi(endpoint,'GET',undefined,{silent:true}).then(rows=>{if(active){setFields(rows);setError('');}}).catch(e=>{if(active)setError(e.message);});return()=>{active=false;};},[endpoint,enabled,retry]);
+ async function create(){if(!label.trim())return;setBusy(true);setError('');try{const field=await requestApi('plan-custom-fields','POST',{adminId,label});setFields(rows=>rows.some(row=>row.id===field.id)?rows:[...rows,field]);setLabel('');setAdding(false);}catch(e){setError(e.message);}finally{setBusy(false);}}
+ return <section className="plan-custom-fields" aria-label="Custom plan fields"><div className="plan-custom-fields-heading"><strong>Additional plan details</strong>{canManage&&<button type="button" className="secondary" onClick={()=>setAdding(v=>!v)} aria-expanded={adding}>+ Add field</button>}</div>{adding&&<div className="plan-custom-field-create"><label>Field name<input value={label} onChange={e=>setLabel(e.target.value)} maxLength={60} placeholder="For example: Preferred time"/></label><button type="button" disabled={busy||!label.trim()} onClick={create}>{busy?'Adding...':'Add'}</button></div>}{error&&<p role="alert">{error} <button type="button" className="secondary" onClick={()=>setRetry(v=>v+1)}>Retry</button></p>}<div className="plan-custom-field-grid">{fields.map(field=><label key={field.id}>{field.label}<input type="text" value={values[field.id]||''} onChange={e=>onChange({...values,[field.id]:e.target.value})} maxLength={300}/></label>)}</div>{!fields.length&&!error&&<p className="muted">{canManage?'Add the extra details needed for your memberships.':'No additional plan fields.'}</p>}</section>;
+}
