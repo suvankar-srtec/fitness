@@ -1,0 +1,42 @@
+/* Logo branding changes the shell and content; navigation card colors stay blue. */
+:root[data-gym-theme][data-organization-theme] body :is(.app>.sidebar,.mobile-drawer,.mobile-navigation-header,.member-mobile-header,.native-drawer-brand,.native-drawer-bottom){background:var(--brand-navigation)!important;color:#fff!important}
+:root[data-gym-theme][data-organization-theme] body :is(.sidebar .management-nav-wrap,.sidebar .sidebar-actions,.mobile-drawer-scroll,.mobile-drawer-navigation){background-color:transparent!important}
+:root[data-gym-theme][data-organization-theme] body :is(.sidebar,.mobile-drawer) :is(.system-title,.navbar-system-name,.nav-brand-credit,.native-organization-name,.mobile-drawer-header h2,.mobile-drawer-support h3,.mobile-drawer-support a){color:#fff!important}
+:root[data-gym-theme][data-organization-theme] body .app>.sidebar .navigation-logo-card :is(strong,small){color:var(--brand-accent)!important}
+:root[data-gym-theme][data-organization-theme] body:not(:has(.native-app-navigation)) .app[data-workspace-role],
+:root[data-gym-theme][data-organization-theme] body:has(.native-app-navigation) .app[data-workspace-role]{
+ background-color:var(--brand-canvas)!important;
+ background-image:radial-gradient(circle at 78% 24%,transparent 0 145px,rgba(var(--brand-rgb),.15) 146px 148px,transparent 149px 190px,rgba(var(--brand-rgb),.08) 191px 193px,transparent 194px),linear-gradient(135deg,transparent 42%,rgba(var(--brand-rgb),.07) 42.1% 47%,transparent 47.1%),radial-gradient(ellipse at 15% 75%,rgba(255,255,255,.65),transparent 65%)!important;
+ background-size:960px 850px,1200px 1000px,100% 100%!important;background-repeat:repeat!important;
+}
+:root[data-gym-theme][data-organization-theme] body .app[data-workspace-role]>main{
+ --gym-accent:var(--brand-accent);--gym-hover:var(--brand-hover);--gym-soft:var(--brand-soft);--gym-border:var(--brand-border);--gym-background:var(--brand-canvas);
+ --glass-blue:var(--brand-accent);--glass-edge:var(--brand-border);--glass-surface:rgba(255,255,255,.91);--glass-soft:var(--brand-soft);
+ --glass-shadow:0 8px 24px rgba(var(--brand-rgb),.10),inset 0 1px 0 #fff;
+ color:var(--brand-ink);background:transparent!important;accent-color:var(--brand-accent);
+}
+:root[data-gym-theme][data-organization-theme] body .app[data-workspace-role]>main :is(h1,h2,h3){color:var(--brand-hover)!important}
+:root[data-gym-theme][data-organization-theme] body .app[data-workspace-role]>main .workspace-topbar{background:rgba(255,255,255,.94)!important;border-color:var(--brand-border)!important}
+:root[data-gym-theme][data-organization-theme] body .app[data-workspace-role]>main :is([data-card-surface],.stat,.overview-card,.admin-chart-card,.manager-chart,[class*="AdminHome_stats__"]>article,[class*="MemberDashboard_summary__"]>article){background:rgba(255,255,255,.93)!important;border-color:var(--brand-border)!important;color:var(--brand-ink);box-shadow:0 6px 20px rgba(var(--brand-rgb),.08)!important}
+:root[data-gym-theme][data-organization-theme] body .app[data-workspace-role]>main :is([data-card-surface],.stat,.overview-card,[class*="AdminHome_stats__"]>article,[class*="MemberDashboard_summary__"]>article):nth-child(odd){background:var(--brand-soft)!important}
+:root[data-gym-theme][data-organization-theme] body .app[data-workspace-role]>main :is(.muted,[class*="statLabel"],[class*="eyebrow"],.overview-title,.stat p,[class*="AdminHome_stats__"] article>small){color:var(--brand-muted)!important}
+:root[data-gym-theme][data-organization-theme] body .app[data-workspace-role]>main :is(.stat strong,[class*="AdminHome_stats__"] article>strong){color:var(--brand-ink)!important}
+:root[data-gym-theme][data-organization-theme] body .app[data-workspace-role]>main :is([class*="AdminHome_selectedPeriod__"],.plan-duration-tag,.plan-tile-tags span,.overview-icon){border-color:var(--brand-border)!important}
+:root[data-gym-theme][data-organization-theme] body .app[data-workspace-role]>main :is(.save-member,[class*="AdminHome_periods__"] button,[class*="AdminHome_range__"] button,.overview-section-title>button){background:var(--brand-accent)!important;color:#fff!important}
+:root[data-gym-theme][data-organization-theme] body .app[data-workspace-role]>main :is([class*="AdminHome_barTrack__"] i,[class*="AdminHome_mode__"] progress){accent-color:var(--brand-accent)}
+:root[data-gym-theme][data-organization-theme] body .app[data-workspace-role]>main [class*="AdminHome_barTrack__"] i{background:linear-gradient(180deg,var(--brand-accent),var(--brand-border))!important}
+:root[data-gym-theme][data-organization-theme] body .app[data-workspace-role]>main :is(input,select,textarea):focus-visible{outline-color:var(--brand-accent)}
+@media(max-width:850px){:root[data-gym-theme][data-organization-theme] body .app[data-workspace-role]{background-size:720px 760px,900px 1000px,100% 100%!important}}
+@media print{:root[data-organization-theme] body .app[data-workspace-role]{background:#fff!important;background-image:none!important}}
+
+/* Keep navigation cards on their original blue surfaces as the shell changes. */
+:root[data-gym-theme][data-organization-theme] body :is(.app>.sidebar,.mobile-drawer) :is(.sidebar-actions>button,.plan-menu-toggle,.sidebar-inline-submenu button,.supervisor-task-nav button,.desktop-role-navigation nav>button){background:var(--navigation-blue,#145cc2)!important;color:#fff!important}
+:root[data-gym-theme][data-organization-theme] body :is(.app>.sidebar,.mobile-drawer) :is(.sidebar-actions>button,.plan-menu-toggle,.sidebar-inline-submenu button,.supervisor-task-nav button):is(:hover,[aria-current=page],[aria-expanded=true]){background:#4480ce!important;color:#fff!important}
+:root[data-gym-theme][data-organization-theme] body .app[data-workspace-role]>main :is(thead,th){background:var(--brand-soft)!important;color:var(--brand-accent)!important}
+:root[data-gym-theme][data-organization-theme] body .app[data-workspace-role]>main :is(input:not([type=checkbox]):not([type=radio]),select,textarea){border-color:var(--brand-border)!important;color:var(--brand-ink)!important}
+
+:root[data-gym-theme][data-organization-theme] body .app[data-workspace-role]>main :is([class*="AdminHome_panel__"] small,[class*="AdminHome_person__"] small){color:var(--brand-muted)!important}
+:root[data-gym-theme][data-organization-theme] body .app[data-workspace-role]>main :is([class*="AdminHome_attendance__"]>div:first-child,[class*="AdminHome_active__"]){color:#14773b!important}
+:root[data-gym-theme][data-organization-theme] body .app[data-workspace-role]>main :is([class*="AdminHome_attendance__"]>div:last-child,[class*="AdminHome_expired__"]){color:#b4232d!important}
+:root[data-gym-theme][data-organization-theme] body .app[data-workspace-role]>main :is([class*="AdminHome_editAction__"],[class*="AdminHome_callAction__"],[class*="AdminHome_whatsappAction__"]){color:var(--brand-accent)!important}
+:root[data-gym-theme][data-organization-theme] body .app[data-workspace-role]>main [class*="AdminHome_deleteAction__"]{color:#b4232d!important}
