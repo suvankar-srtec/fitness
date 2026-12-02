@@ -76,12 +76,13 @@ try {
   const body=await req.clone().json();
   if(body.channel==='email'&&body.email&&!body.phone){
    const account=await resolveEmailOtpAccount(body,sql);
+   if(account?.ambiguous)return response({error:'This email is linked to multiple accounts. Enter your User ID for password recovery.',code:'ACCOUNT_SELECTION_REQUIRED'},409);
    if(!account)return response({challengeId:randomBytes(32).toString('hex'),expiresIn:600,resendAfter:60},202);
-   const emailRequest=new Request(req.url,{method:'POST',headers:req.headers,body:JSON.stringify({...body,phone:account.phone})});
+   const emailRequest=new Request(req.url,{method:'POST',headers:req.headers,body:JSON.stringify({...body,phone:account.phone,userId:account.public_id})});
    return await (account.source_table==='members'?memberPhoneAuthApi:phoneAuthApi)(action,emailRequest,sql);
   }
  }
- if(['otp-request','otp-verify','otp-set-password'].includes(action)){const account=await resolvePhoneAccount(action,await req.clone().json(),sql);return await (account==='member'?memberPhoneAuthApi:phoneAuthApi)(action,req,sql);}
+ if(['otp-request','otp-verify','otp-set-password'].includes(action)){const account=await resolvePhoneAccount(action,await req.clone().json(),sql);if(account==='ambiguous')return response({error:'This number is linked to multiple accounts. Enter your User ID for password recovery.',code:'ACCOUNT_SELECTION_REQUIRED'},409);return await (account==='member'?memberPhoneAuthApi:phoneAuthApi)(action,req,sql);}
  if(action==='login'&&req.method==='POST')return await loginApi(req,sql);
  const token=req.cookies.get('session')?.value;if(!token)return fail('Please sign in',401);
  if(token.startsWith('m.')){const memberResponse=await memberSession(action,req,sql,token);return memberResponse||fail('Please sign in',401);}

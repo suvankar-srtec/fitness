@@ -1,0 +1,10 @@
+[Unit]
+Description=Membership renewal reminders at 09:00 India time
+
+[Timer]
+OnCalendar=*-*-* 03:30:00 UTC
+Persistent=false
+Unit=membership-reminders.service
+
+[Install]
+WantedBy=timers.target

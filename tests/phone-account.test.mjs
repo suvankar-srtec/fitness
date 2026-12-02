@@ -24,3 +24,6 @@ test('OTP verification and password setup resolve the original member challenge'
   assert.equal(await resolvePhoneAccount(action,{challengeId},async()=>[]),'staff');
  }
 });
+
+test('shared phone never chooses the first account for recovery',async()=>{assert.equal(await resolvePhoneAccount('otp-request',{phone:'9876543210',country:'IN'},async()=>[{source_table:'users'},{source_table:'members'}]),'ambiguous');});
+test('shared phone with User ID routes only the matching account',async()=>{const sql=async(strings,...values)=>{assert.match(strings.join('?'),/lower\(COALESCE/);assert.deepEqual(values,['+919876543210','me-fidu-01']);return [{source_table:'members'}];};assert.equal(await resolvePhoneAccount('otp-request',{phone:'9876543210',country:'IN',userId:'ME-FIDU-01'},sql),'member');});

@@ -4,12 +4,13 @@ import {database} from '../../../lib/db';
 import {videoUploader,finalizeVideo} from '../../../lib/video-api';
 import {canManageVideo,VIDEO_TYPES,MAX_VIDEO_BYTES} from '../../../lib/videos.mjs';
 import {withAuditActor} from '../../../lib/audit-database.mjs';
+import {sameRequestOrigin} from '../../../lib/request-origin.mjs';
 export const runtime='nodejs';
 export async function POST(request){try{
+ if(!sameRequestOrigin(request))return Response.json({error:'Invalid origin'},{status:403});
  if(!process.env.BLOB_READ_WRITE_TOKEN&&!process.env.BLOB_STORE_ID)return Response.json({error:'Connect a Private Vercel Blob store to enable uploads'},{status:503});
  const body=await request.json(),sql=database();
  const result=await handleUploadPresigned({request,body,getSignedToken:async(pathname)=>{
-  const origin=request.headers.get('origin');if(origin&&origin!==new URL(request.url).origin)throw Error('Invalid origin');
   const user=await videoUploader(request,sql);if(!user)throw Error('Organization admin login required');
   const [row]=await sql`SELECT * FROM gym_videos WHERE pathname=${pathname} AND uploaded_by=${user.id} AND status='pending' AND archived_at IS NULL AND created_at>NOW()-INTERVAL '1 hour'`;
   if(!row||!canManageVideo(user,row))throw Error('Upload not authorized');

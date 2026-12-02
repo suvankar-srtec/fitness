@@ -1,8 +1,10 @@
 # Form - Next.js + Neon PostgreSQL
 
-Requires Node.js 22.13+. Accounts, members, sessions and login rate limits use PostgreSQL. The old SQLite backup in `data/` is preserved locally and is not used by the app.
+Requires Node.js 26, matching package.json. Accounts, members, sessions and login rate limits use PostgreSQL. The old SQLite backup in `data/` is preserved locally and is not used by the app.
 
 ## Deployment files
+
+For VPS hosting at mm.digigraptek.com, see [deploy/vps/README.md](deploy/vps/README.md). It preserves the current database and includes standalone server, reverse-proxy, environment and reminder-timer configuration.
 
 Deploy `app/`, `lib/`, `scripts/`, `package.json`, and `package-lock.json`. Install with `npm ci` and build with `npm run build`. Configure `DATABASE_URL` and optional WhatsApp settings in your hosting provider's environment settings.
 
@@ -154,3 +156,5 @@ Audit triggers cover account and session changes, verification metadata, gym sub
 Plans start with Gym and Yoga packages. Use + beside Package to add categories such as Pilates or Zumba; a new category is retained when its plan is saved. Existing plans default to Gym. Each category can have its own plan name, price and duration, and appears in member creation, editing and renewal choices.
 
 For an existing database, run `node scripts/migrate-plan-categories.mjs` with the target DATABASE_URL configured before deploying the category-aware API. The migration keeps existing plans and member assignments. New database setup includes the same migration.
+
+Shared phone numbers and email addresses are supported across organizations and locations. Each account keeps its own User ID, permissions, membership and password. Shared-contact login and password recovery require the exact User ID. Deploy the updated backend before running `node scripts/migrate-shared-contacts.mjs` against the existing database; the migration removes global phone uniqueness without deleting accounts. Rebuild the Android app to include the recovery User ID field.

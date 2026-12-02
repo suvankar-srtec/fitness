@@ -6,7 +6,7 @@ export const runtime = 'nodejs';
 
 export async function GET() {
   return Response.json(
-    { version: process.env.VERCEL_GIT_COMMIT_SHA || 'unknown' },
+    { version: process.env.VERCEL_GIT_COMMIT_SHA || process.env.APP_BUILD_SHA || 'unknown' },
     { headers: { 'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0' } }
   );
 }

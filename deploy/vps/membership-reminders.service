@@ -1,0 +1,10 @@
+[Unit]
+Description=Membership renewal reminders
+Requires=docker.service
+After=docker.service network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/membership-management
+ExecStart=/usr/bin/docker compose -f deploy/vps/compose.yaml exec -T web node /app/run-reminders.mjs
+TimeoutStartSec=300
