@@ -1,3 +1,4 @@
+import {todayAttendanceApi} from '../../../lib/today-attendance-api.js';
 import {priceMemberPlans} from '../../../lib/member-plan-items.mjs';
 import {customPlanValues} from '../../../lib/plan-custom-fields.mjs';
 import {planCustomFieldsApi} from '../../../lib/plan-custom-fields-api.js';
@@ -69,7 +70,7 @@ const fail=(error,status)=>response({error},status);
 async function handle(req,context) {
 try {
  const {action}=await context.params;
- if(!['plan-custom-fields','account-plan','trainers','trainer-access','trainer-workspace','trainer-member-pass','member-transfer','announcements','announcement-file','support','workspace','employee-roles','employees','employee-details','member-queries','product-inventory','support','gym-subscription','membership-addons','lead-followups','membership-renew','member-groups','leads','staff-pass','supplement-image','supplements','supplement-cart','supplement-orders','payment-info','admin-recent-activity','gym-logo','member-time-calendar','gym-time-report','videos','video-stream','member-login','member-pass','member-otp-request','member-otp-verify','member-otp-set-password','otp-request','otp-verify','otp-set-password','manager-registration','managers','manager-dashboard','audit','gym-locations','supervisor-summary','gate-pass','gate-pass-scan','whatsapp-gate-pass','login','logout','me','superadmins','admins','members','supervisors','credentials','plans','member-photo','member-registration','memberships','membership-payments','users','attendance'].includes(action))return fail('Not found',404);
+ if(!['today-attendance','plan-custom-fields','account-plan','trainers','trainer-access','trainer-workspace','trainer-member-pass','member-transfer','announcements','announcement-file','support','workspace','employee-roles','employees','employee-details','member-queries','product-inventory','support','gym-subscription','membership-addons','lead-followups','membership-renew','member-groups','leads','staff-pass','supplement-image','supplements','supplement-cart','supplement-orders','payment-info','admin-recent-activity','gym-logo','member-time-calendar','gym-time-report','videos','video-stream','member-login','member-pass','member-otp-request','member-otp-verify','member-otp-set-password','otp-request','otp-verify','otp-set-password','manager-registration','managers','manager-dashboard','audit','gym-locations','supervisor-summary','gate-pass','gate-pass-scan','whatsapp-gate-pass','login','logout','me','superadmins','admins','members','supervisors','credentials','plans','member-photo','member-registration','memberships','membership-payments','users','attendance'].includes(action))return fail('Not found',404);
  if(['POST','PATCH','DELETE'].includes(req.method)&&!sameRequestOrigin(req))return fail('Invalid origin',403);
  if(action==='logout')return await logoutApi(req,database);
  if(['POST','PATCH'].includes(req.method)&&!['member-registration','manager-registration'].includes(action)){const body=await req.clone().json();if(body.email!==undefined){try{normalizeEmail(body.email);}catch{return fail('Enter a valid email address',400);}}}
@@ -98,6 +99,7 @@ try {
  if(['trainers','trainer-access','trainer-workspace','trainer-member-pass'].includes(action))return await trainerApi(action,req,u,sql);
  if(action==='account-plan')return await accountPlanApi(req,u,sql);
  if(action==='member-transfer')return await memberTransferApi(req,u,sql);
+ if(action==='today-attendance')return await todayAttendanceApi(req,u,sql);
  if(action==='plan-custom-fields')return await planCustomFieldsApi(req,u,sql);
  const gymId=u.role==='manager'?u.created_by:u.id,branch=u.role==='manager'?u.location_id:null;
  if(u.role==='manager'&&!branch)return fail('Assigned location required',403);
