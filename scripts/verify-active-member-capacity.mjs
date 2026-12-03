@@ -59,6 +59,20 @@ try{
  EXCEPTION WHEN raise_exception THEN IF SQLERRM<>'GYM_MEMBER_LIMIT' THEN RAISE;END IF;END;
  INSERT INTO members(admin_id,valid_from,valid_to) VALUES(2147000002,today,today+29);
  ASSERT gym_active_member_count(2147000002,today)=1,'Unlimited gym should allow admissions';
+ INSERT INTO users(id,role) VALUES(2147000003,'admin'),(2147000004,'admin');
+ INSERT INTO gym_subscriptions(admin_id,branch_limit) VALUES(2147000003,0);
+ INSERT INTO gym_locations(id,admin_id,name) VALUES(101,2147000003,'Default branch');
+ ASSERT (SELECT count(*) FROM gym_locations WHERE admin_id=2147000003)=1,'Zero additional branches must allow the default branch';
+ UPDATE gym_subscriptions SET branch_limit=0 WHERE admin_id=2147000003;
+ BEGIN
+ INSERT INTO gym_locations(id,admin_id,name) VALUES(102,2147000003,'Second branch');
+ RAISE EXCEPTION 'Additional branch exceeded capacity';
+ EXCEPTION WHEN raise_exception THEN IF SQLERRM<>'GYM_BRANCH_LIMIT' THEN RAISE;END IF;END;
+ INSERT INTO gym_subscriptions(admin_id,branch_limit,valid_until) VALUES(2147000004,0,today-1);
+ BEGIN
+ INSERT INTO gym_locations(id,admin_id,name) VALUES(103,2147000004,'Default branch');
+ RAISE EXCEPTION 'Expired subscription created a default branch';
+ EXCEPTION WHEN raise_exception THEN IF SQLERRM<>'GYM_SUBSCRIPTION_INACTIVE' THEN RAISE;END IF;END;
  RAISE EXCEPTION 'ACTIVE_CAPACITY_TESTS_PASSED_ROLLBACK';
  END; $$`
  ]);

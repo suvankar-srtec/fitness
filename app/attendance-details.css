@@ -26,3 +26,6 @@
 
 .today-attendance-dialog .attendance-sheet-close{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:36px;height:36px;min-width:36px;padding:0;border:1px solid #fecdd3;border-radius:8px;background:#fff1f2;color:#be123c;box-shadow:none}
 .today-attendance-dialog .attendance-sheet-close:hover{background:#ffe4e6}
+
+.scan-qr-dialog .scanner-close-icon{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:40px;height:40px;min-width:40px;padding:0;border:1px solid #fecdd3;border-radius:8px;background:#fff1f2;color:#be123c;box-shadow:none}
+.scan-qr-dialog .scanner-close-icon:hover{background:#ffe4e6}

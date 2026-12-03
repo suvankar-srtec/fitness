@@ -39,13 +39,15 @@ export async function ensureGymSubscriptionSchema(sql){
  ELSIF category='MANAGER' THEN cap:=cfg.manager_limit;SELECT count(*) INTO used FROM users WHERE created_by=gym AND role='manager' AND archived_at IS NULL AND id<>NEW.id;
  ELSIF category='SUPERVISOR' THEN cap:=cfg.supervisor_limit;SELECT count(*) INTO used FROM users WHERE created_by=gym AND role='supervisor' AND archived_at IS NULL AND id<>NEW.id;
  ELSE cap:=cfg.branch_limit;SELECT count(*) INTO used FROM gym_locations WHERE admin_id=gym AND id<>NEW.id;
+  -- One default branch is available even when no additional branches were purchased.
+  IF cap=0 AND used=0 AND lower(NEW.name)='default branch' THEN RETURN NEW; END IF;
  END IF;
  IF cap IS NOT NULL AND used>=cap THEN RAISE EXCEPTION 'GYM_%_LIMIT',category;END IF;
  RETURN NEW; END; $$`,
  sql`CREATE OR REPLACE FUNCTION validate_gym_subscription() RETURNS TRIGGER LANGUAGE plpgsql AS $$ BEGIN
  PERFORM pg_advisory_xact_lock(74123,NEW.admin_id);
  IF NOT EXISTS(SELECT 1 FROM users WHERE id=NEW.admin_id AND role='admin') THEN RAISE EXCEPTION 'INVALID_GYM';END IF;
- IF (NEW.member_limit IS NOT NULL AND NEW.member_limit<gym_member_peak_usage(NEW.admin_id,(NOW() AT TIME ZONE 'Asia/Kolkata')::date,'9999-12-31'::date,-1)) OR (NEW.manager_limit IS NOT NULL AND NEW.manager_limit<(SELECT count(*) FROM users WHERE created_by=NEW.admin_id AND role='manager' AND archived_at IS NULL)) OR (NEW.supervisor_limit IS NOT NULL AND NEW.supervisor_limit<(SELECT count(*) FROM users WHERE created_by=NEW.admin_id AND role='supervisor' AND archived_at IS NULL)) OR (NEW.branch_limit IS NOT NULL AND NEW.branch_limit<(SELECT count(*) FROM gym_locations WHERE admin_id=NEW.admin_id)) THEN RAISE EXCEPTION 'GYM_LIMIT_BELOW_USAGE';END IF;RETURN NEW;END; $$`,
+ IF (NEW.member_limit IS NOT NULL AND NEW.member_limit<gym_member_peak_usage(NEW.admin_id,(NOW() AT TIME ZONE 'Asia/Kolkata')::date,'9999-12-31'::date,-1)) OR (NEW.manager_limit IS NOT NULL AND NEW.manager_limit<(SELECT count(*) FROM users WHERE created_by=NEW.admin_id AND role='manager' AND archived_at IS NULL)) OR (NEW.supervisor_limit IS NOT NULL AND NEW.supervisor_limit<(SELECT count(*) FROM users WHERE created_by=NEW.admin_id AND role='supervisor' AND archived_at IS NULL)) OR (NEW.branch_limit IS NOT NULL AND NEW.branch_limit<(SELECT count(*) FROM gym_locations WHERE admin_id=NEW.admin_id AND (NEW.branch_limit<>0 OR lower(name)<>'default branch'))) THEN RAISE EXCEPTION 'GYM_LIMIT_BELOW_USAGE';END IF;RETURN NEW;END; $$`,
  sql`DROP TRIGGER IF EXISTS validate_gym_subscription ON gym_subscriptions`,
  sql`CREATE TRIGGER validate_gym_subscription BEFORE INSERT OR UPDATE ON gym_subscriptions FOR EACH ROW EXECUTE FUNCTION validate_gym_subscription()`,
  sql`DROP TRIGGER IF EXISTS gym_capacity ON members`,sql`CREATE TRIGGER gym_capacity BEFORE INSERT OR UPDATE ON members FOR EACH ROW EXECUTE FUNCTION enforce_gym_capacity()`,
