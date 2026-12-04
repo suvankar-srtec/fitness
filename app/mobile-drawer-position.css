@@ -1,0 +1,6 @@
+﻿/* Match the actual hamburger position, regardless of role or theme overrides. */
+@media(max-width:850px){
+ :root[data-gym-theme] body dialog.mobile-drawer[open][data-drawer-side]{position:fixed!important;top:0!important;bottom:0!important;margin:0!important;transform:none!important;translate:none!important}
+ :root[data-gym-theme] body dialog.mobile-drawer[open][data-drawer-side="left"]{inset:0 auto 0 0!important;border-radius:0 18px 18px 0!important}
+ :root[data-gym-theme] body dialog.mobile-drawer[open][data-drawer-side="right"]{inset:0 0 0 auto!important;border-radius:18px 0 0 18px!important}
+}
