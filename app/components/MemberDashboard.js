@@ -11,6 +11,7 @@ import GymBrand from './GymBrand';
 import NavigationLogoCard from './NavigationLogoCard';
 import Announcements from './Announcements';
 import MobileNavigation from './MobileNavigation';
+import MemberQueries from './MemberQueries';
 
 import PaymentInfo from './PaymentInfo';
 import Supplements from './Supplements';
@@ -21,9 +22,9 @@ import {beginLoading} from '../../lib/loading-state.mjs';
 import {requestApi} from '../../lib/api-client.mjs';
 function dateLabel(value){const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(value||'');return m?`${m[3]}-${m[2]}-${m[1]}`:'-';}
 function MenuIcon({name}){return <NavigationIcon name={name}/>;}
-const menus=[['overview','Overview'],['payment','Payments'],['box','Supplements'],['orders','Orders'],['videos','Videos'],['pass','My pass']];
+const menus=[['overview','Overview'],['payment','Payments'],['box','Supplements'],['orders','Orders'],['videos','Videos'],['pass','My pass'],['help','Help']];
 export default function MemberDashboard({user,onSignOut}){
- const [paymentData,setPaymentData]=useState(null);
+ const [paymentData,setPaymentData]=useState(null),[helpOpen,setHelpOpen]=useState(false);
  const daysLeft=Math.ceil((Date.parse(String(user.validTo).slice(0,10)+'T00:00:00Z')-Date.parse(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())+'T00:00:00Z'))/86400000);
  const [renewalOpen,setRenewalOpen]=useState(daysLeft>=0&&daysLeft<=7);
  useEffect(()=>{let active=true;const timer=setTimeout(()=>{requestApi('payment-info','GET',undefined,{silent:true}).then(value=>{if(active)setPaymentData(value);}).catch(()=>{});},600);return()=>{active=false;clearTimeout(timer);};},[user.id]);
@@ -48,8 +49,9 @@ export default function MemberDashboard({user,onSignOut}){
   },300);
   return()=>{active=false;clearTimeout(timer);controller.abort();if(objectUrl)URL.revokeObjectURL(objectUrl);};
  },[user.id,user.validFrom,user.validTo,user.plan,user.name,user.gymLogo,passRetry,service]);
- const memberNavigation=(<nav className="sidebar-actions" aria-label="Member menu">{menus.map(([key,label])=><button type="button" className="dashboard-nav" key={key} title={label} aria-label={label} aria-current={service===key?'page':undefined} onClick={()=>setService(key)}><MenuIcon name={key}/><span>{label}</span></button>)}</nav>);
+ const memberNavigation=(<nav className="sidebar-actions" aria-label="Member menu">{menus.map(([key,label])=><button type="button" className="dashboard-nav" key={key} title={label} aria-label={label} aria-current={service===key?'page':undefined} onClick={()=>key==='help'?setHelpOpen(true):setService(key)}><MenuIcon name={key}/><span>{label}</span></button>)}</nav>);
  return <div data-workspace-role="member" className="app management-app member-workspace"><aside className="sidebar"><MobileNavigation user={user} onSignOut={onSignOut}>{memberNavigation}</MobileNavigation><div className="sidebar-identity"><GymBrand/><NavigationLogoCard user={user}/></div><div className="management-nav-wrap">{memberNavigation}</div><SidebarLogout onSignOut={onSignOut}/><span className="nav-brand-credit">Powered by Digigraptek</span></aside><main className={styles.dashboard+(service==='pass'?' '+styles.passDashboard:'')}>
+ {helpOpen&&<MemberQueries role="member" onClose={()=>setHelpOpen(false)}/>}
  <header className="workspace-topbar"><h1>{menus.find(([key])=>key===service)?.[1]}</h1><AccountActions role="member" user={user} onSignOut={onSignOut}/></header>
  {renewalOpen&&<div className="modal-overlay"><section className="modal-card renewal-notice" role="dialog" aria-modal="true" aria-labelledby="renewal-title"><h2 id="renewal-title">Membership renewal</h2><p>Your plan expires on {dateLabel(user.validTo)}. Please contact your organization to renew.</p>{user.gymPhone&&<a href={'tel:'+user.gymPhone}>Contact: {user.gymPhone}</a>}<button type="button" onClick={()=>setRenewalOpen(false)}>OK</button></section></div>}<div className={styles.workspace+' member-content'}>
 

@@ -24,6 +24,7 @@ import './card-surfaces.css';
 import './website-glass.css';
 import './organization-theme.css';
 import './attendance-details.css';
+import './member-mobile-navigation.css';
 const systemTitleFont=localFont({src:[{path:'../assets/fonts/Oswald-Variable.ttf',weight:'200 700',style:'normal'}],variable:'--font-system-title',display:'swap'});
 export const metadata = { title: 'Membership Management System', description: 'Manage your organization team and members' };
 export default function Layout({ children }) {
