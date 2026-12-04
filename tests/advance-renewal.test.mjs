@@ -37,3 +37,10 @@ test('plan day durations preserve the full paid term for monthly, quarterly and 
  assert.deepEqual(renewalDates('2026-12-02',91,'2026-12-03'),{from:'2026-12-03',to:'2027-03-03'});
  assert.deepEqual(renewalDates('2026-12-02',365,'2026-12-03'),{from:'2026-12-03',to:'2027-12-02'});
 });
+
+test('manual renewal validity is validated and passed into scoped server-priced billing',async()=>{
+ for(const patch of [{validFrom:'bad'},{validTo:'2027-05-14'},{durationDays:0}]){const response=await advanceRenewal(request({...body,manualValidity:true,durationDays:45,validFrom:'2027-04-01',validTo:'2027-05-15',...patch}),{role:'admin',id:7},()=>{throw Error('Unexpected SQL');});assert.equal(response.status,400);}
+ const calls=[];const sql=(strings,...values)=>{calls.push({text:strings.join('?'),values});return Promise.resolve([{id:5}]);};sql.transaction=queries=>Promise.all(queries);
+ const response=await advanceRenewal(request({...body,manualValidity:true,durationDays:45,validFrom:'2027-04-01',validTo:'2027-05-15'}),{role:'admin',id:7},sql);
+ assert.equal(response.status,201);assert.ok(calls[1].values.includes('2027-04-01'));assert.ok(calls[1].values.includes(45));assert.match(calls[1].text,/CASE WHEN \? THEN \?::integer ELSE p.duration_days END/);assert.match(calls[1].text,/p.amount=\?::numeric/);
+});

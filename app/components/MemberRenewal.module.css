@@ -3,3 +3,26 @@
 .addons{grid-column:1/-1;padding-top:4px}.addonFields{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;margin-top:12px}.addonControl{display:flex;gap:7px;align-items:center;margin-top:7px}.addonControl select,.addonControl input{margin:0;flex:1;min-width:0;height:42px;padding:9px}.addonControl button{display:grid;place-items:center;flex:0 0 36px;min-height:36px;padding:6px;font-size:19px}.addonControl input[readonly]{background:var(--gym-soft,#f4f6f8)}.addonCreate{display:flex;gap:8px;margin-top:10px}.addonCreate input{flex:1;min-width:0;margin:0}.addonCreate button{padding:8px 14px}.addons p{margin:8px 0 0}@media(max-width:480px){.addonFields{grid-template-columns:1fr;gap:10px}.fields{grid-template-columns:1fr 1fr}}
 
 .fields input[readonly]{margin-top:7px;width:100%;box-sizing:border-box;min-height:46px;padding:11px 12px;border:1px solid var(--gym-border,#d5e4fb);border-radius:8px;background:var(--gym-soft,#edf4ff);color:#24364b;font:inherit}
+
+.fields input:not([readonly]){margin-top:7px;width:100%;box-sizing:border-box;min-height:46px;padding:11px 12px;border:1px solid var(--gym-border,#d5e4fb);border-radius:8px;background:#fff;color:#24364b;font:inherit}
+
+/* Compact renewal layout with contained add-on controls. */
+.dialog{width:min(600px,calc(100vw - 24px))!important;padding:24px!important;border:1px solid var(--gym-border,#cedcf0);border-radius:18px!important;background:#fff!important;box-shadow:0 24px 70px #152b4c30}
+.header{padding-bottom:16px;margin-bottom:18px;border-bottom:1px solid #e2e8f0}.header h2{font-size:21px;line-height:1.3}.header span{font-size:13px}
+.fields{gap:16px}.fields>label{display:flex;flex-direction:column;min-width:0;font-size:13px;font-weight:600;color:#334155}.plan{grid-column:1/-1}
+.fields select,.fields input:not([type="checkbox"]){width:100%;height:44px;min-height:44px;box-sizing:border-box;margin-top:7px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;font:inherit;color:#1e293b}
+.fields input:focus,.fields select:focus{outline:2px solid var(--gym-border,#b6d2ff);outline-offset:1px}
+.addons{padding:12px;border:1px solid #dce5f1;border-radius:10px;background:#f8fafc}.addons .trainer{display:flex!important;flex-direction:row!important;align-items:center;justify-content:flex-start;gap:9px;font-size:13px;font-weight:600;line-height:20px}
+.addons .trainer input[type="checkbox"]{appearance:auto!important;flex:0 0 17px!important;width:17px!important;height:17px!important;min-height:17px!important;padding:0!important;margin:0!important;box-shadow:none!important}
+.addonControl select,.addonControl input{margin-top:0!important}.total{padding:16px;background:var(--gym-soft,#edf4ff);border:1px solid var(--gym-border,#d5e4fb);gap:12px}.total small{font-size:12px}.totalLabel{font-size:12px!important;color:#475569;margin-bottom:4px}.total strong{font-size:24px;color:#172b4d}.actions{padding-top:16px;border-top:1px solid #e2e8f0}.actions button{min-height:42px;padding:10px 20px;white-space:nowrap}
+@media(max-width:480px){.dialog{padding:18px!important}.header h2{font-size:19px}.fields{gap:12px}.fields select,.fields input:not([type="checkbox"]){font-size:14px;min-width:0}.total strong{font-size:22px}.actions button{flex:1}.addonFields{grid-template-columns:1fr}}
+
+.duration{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--gym-border,#d5e4fb);border-radius:9px;background:var(--gym-soft,#edf4ff);font-size:13px;color:#334155}.duration strong{font-weight:600;color:#172b4d}
+
+/* Fit the renewal workflow into a short, wider desktop dialog. */
+.dialog{width:min(840px,calc(100vw - 32px))!important;padding:20px 24px!important;max-height:calc(100dvh - 32px)}
+.header{padding-bottom:12px;margin-bottom:14px}.header h2{font-size:20px;margin-bottom:4px}.fields{gap:12px 16px}
+.fields select,.fields input:not([type="checkbox"]){height:42px;min-height:42px;margin-top:5px}.addons{padding:10px 12px}.addonFields{margin-top:10px;gap:10px}.addonCreate{margin-top:8px}
+.total{padding:12px 14px;margin-top:14px}.total span{font-size:13px}.total small{margin-top:4px}.total strong{font-size:23px}.total .duration{display:flex;justify-content:flex-start;gap:8px;margin-bottom:5px;padding:0;border:0;background:transparent;font-size:13px}.actions{padding-top:12px;margin-top:14px}.actions button{min-height:40px;padding:9px 20px}
+@media(min-width:700px){.fields{grid-template-columns:repeat(4,minmax(0,1fr))}.plan{grid-column:span 2}.fields>label:nth-of-type(n+4){grid-column:span 2}}
+@media(max-width:699px){.dialog{width:min(580px,calc(100vw - 24px))!important;padding:16px!important}.fields{gap:10px 12px}.header{margin-bottom:12px}.total{margin-top:12px}.actions{margin-top:12px}}
