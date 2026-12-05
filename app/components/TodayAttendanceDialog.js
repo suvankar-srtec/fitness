@@ -4,7 +4,7 @@ import {createPortal} from 'react-dom';
 import {requestApi} from '../../lib/api-client.mjs';
 import {isSilentCancellation} from '../../lib/silent-notices.mjs';
 
-const columns=['ID','Name','Phone','Email','Location','Status'];
+const columns=['Name','Phone','Location'];
 
 export default function TodayAttendanceDialog({status,onClose}){
  const dialog=useRef(null),sheet=status,[data,setData]=useState(null),[error,setError]=useState(''),[retry,setRetry]=useState(0);
@@ -23,11 +23,11 @@ export default function TodayAttendanceDialog({status,onClose}){
    {error&&<p role="alert">{error} <button type="button" className="secondary" onClick={()=>setRetry(v=>v+1)}>Retry</button></p>}
    <div className="attendance-sheet-scroll" tabIndex={0} role="region" aria-label={sheet+' attendance sheet'} aria-busy={!current&&!error}>
     <table className="attendance-sheet"><caption className="attendance-sheet-caption">{sheet} members today</caption><thead>
-     <tr><th scope="col">No.</th>{columns.map(column=><th scope="col" key={column}>{column}</th>)}</tr>
+     <tr>{columns.map(column=><th scope="col" key={column}>{column}</th>)}</tr>
     </thead><tbody>
-     {current?.members.map((member,index)=><tr key={member.id}><th scope="row">{index+1}</th><td>{member.memberId}</td><td>{member.name}</td><td>{member.phone||'-'}</td><td>{member.email||'-'}</td><td>{member.location||'Unassigned'}</td><td><span className="attendance-sheet-status" data-status={sheet}>{sheet}</span></td></tr>)}
-     {!current&&!error&&<tr><td colSpan={columns.length+1} className="attendance-sheet-message" role="status">Loading members...</td></tr>}
-     {current&&!current.members.length&&<tr><td colSpan={columns.length+1} className="attendance-sheet-message">No {sheet.toLowerCase()} members today.</td></tr>}
+     {current?.members.map(member=><tr key={member.id}><td>{member.name}</td><td>{member.phone||'-'}</td><td>{member.location||'Unassigned'}</td></tr>)}
+     {!current&&!error&&<tr><td colSpan={columns.length} className="attendance-sheet-message" role="status">Loading members...</td></tr>}
+     {current&&!current.members.length&&<tr><td colSpan={columns.length} className="attendance-sheet-message">No {sheet.toLowerCase()} members today.</td></tr>}
     </tbody></table>
    </div>
 <footer className="attendance-sheet-footer"><span>{current?current.count+' records':'Attendance register'}</span></footer>

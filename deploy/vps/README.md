@@ -69,3 +69,7 @@ Enabling this timer sends real reminder messages on schedule. Do not manually st
 Keep the existing Vercel deployment available until the new website and app endpoint are verified. Cookies are scoped to their host, so users should expect to sign in on the new domain.
 
 References: [Next.js self-hosting](https://nextjs.org/docs/app/guides/self-hosting), [standalone output](https://nextjs.org/docs/app/api-reference/config/next-config-js/output), [Docker's Next.js guide](https://docs.docker.com/guides/nextjs).
+
+## Organization roles and features
+
+Before starting a release with organization role settings, run `node scripts/migrate-organization-access.mjs` from the project root with the production database environment. This additive migration adds a nullable JSON setting to organization admin accounts. Existing organizations keep their current access until a superadmin saves explicit selections. Admin creation and editing include a Roles & Features panel. These settings narrow existing role permissions; branch, account status, subscription expiry and membership expiry checks still apply.

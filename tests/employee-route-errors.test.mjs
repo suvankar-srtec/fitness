@@ -1,3 +1,4 @@
+import * as organizationAccess from '../lib/organization-access.mjs';
 import {staffSessionRecord,staffSessionError} from '../lib/session-records.mjs';
 import {isTrainer} from '../lib/trainer-access.mjs';
 import test from 'node:test';
@@ -17,7 +18,7 @@ const ast=parser.parse(source,{sourceType:'module'}),node=ast.program.body.find(
 function handler(sql){
  const response=(body,status=200)=>Response.json(body,{status});
  return runInNewContext(source.slice(node.start,node.end)+';handle',{
-  response,fail:(error,status)=>response({error},status),database:()=>sql,staffSessionRecord,staffSessionError,sameRequestOrigin:()=>true,
+  response,fail:(error,status)=>response({error},status),...organizationAccess,database:()=>sql,staffSessionRecord,staffSessionError,sameRequestOrigin:()=>true,
   normalizeEmail,tokenHash:()=>'',withAuditActor:sql=>sql,isTrainer,subscriptionError,employeesApi,employeeRolesApi,employeeDetails,
   console:{error(){}},URL,SyntaxError,Error
  });
@@ -68,4 +69,15 @@ test('trainer accounts cannot use supervisor scanning or management endpoints',a
   const req=new Request('https://gym.test/api/'+action);req.cookies={get:()=>({value:'session'})};
   const response=await handler(sql)(req,{params:{action}});assert.equal(response.status,403);assert.match((await response.json()).error,/assigned members and QR passes/);
  }
+});
+
+test('organization role and feature limits block employee creation through the real route',async()=>{
+ const policy=organizationAccess.defaultOrganizationAccess();policy.roles.manager.enabled=false;let queries=0;
+ const sql=async strings=>{queries++;if(strings.join('?').includes('JOIN sessions'))return [{...user,organization_access:policy}];throw Error('No data writes expected');};
+ const response=await handler(sql)(request(body),{params:{action:'employees'}});assert.equal(response.status,403);assert.match((await response.json()).error,/not enabled/);assert.equal(queries,1);
+});
+test('disabled employee feature cannot be bypassed by a direct API request',async()=>{
+ const policy=organizationAccess.defaultOrganizationAccess();policy.roles.admin.features=policy.roles.admin.features.filter(key=>key!=='employees');let queries=0;
+ const sql=async strings=>{queries++;if(strings.join('?').includes('JOIN sessions'))return [{...user,role:'admin',organization_access:policy}];throw Error('No data writes expected');};
+ const response=await handler(sql)(request({...body,role:'supervisor'}),{params:{action:'employees'}});assert.equal(response.status,403);assert.match((await response.json()).error,/not enabled/);assert.equal(queries,1);
 });

@@ -1,0 +1,10 @@
+'use client';
+import {useId,useState} from 'react';
+import {organizationRoles,organizationFeatures} from '../../lib/organization-access.mjs';
+import styles from './OrganizationAccessFields.module.css';
+export default function OrganizationAccessFields({value,onChange,disabled=false}){
+ const [activeRole,setActiveRole]=useState('admin');
+ const selectId=useId();
+ function update(key,patch){onChange({...value,roles:{...value.roles,[key]:{...value.roles[key],...patch}}});}
+ return <section className={styles.section} aria-label="Organization roles and features"><header><h3>Roles and features</h3><p>Select a role to configure its features. Your selections are kept when you switch roles.</p></header><div className={styles.selector}><label htmlFor={selectId}>Role</label><select id={selectId} aria-label="Select role to configure" value={activeRole} disabled={disabled} onChange={event=>setActiveRole(event.target.value)}>{organizationRoles.map(role=><option key={role.key} value={role.key}>{role.name}{value.roles[role.key].enabled?' - Enabled':' - Disabled'}</option>)}</select></div><div className={styles.roles}>{organizationRoles.filter(role=>role.key===activeRole).map(role=>{const selected=value.roles[role.key];return <article className={styles.role} key={role.key}><div className={styles.heading}><div><h4>{role.name}</h4><p>{role.description}</p></div><label className={styles.toggle}><input type="checkbox" aria-label={'Enable '+role.name} checked={selected.enabled} disabled={disabled||role.key==='admin'} onChange={event=>update(role.key,{enabled:event.target.checked})}/>{role.key==='admin'?'Required':'Enabled'}</label></div><fieldset disabled={disabled||!selected.enabled} className={styles.features}><legend>Available features</legend>{role.features.map(feature=><label key={feature}><input type="checkbox" checked={selected.features.includes(feature)} onChange={event=>update(role.key,{features:event.target.checked?[...selected.features,feature]:selected.features.filter(key=>key!==feature)})}/><span>{organizationFeatures[feature]}</span></label>)}</fieldset></article>;})}</div></section>;
+}

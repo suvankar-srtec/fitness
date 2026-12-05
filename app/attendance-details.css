@@ -9,14 +9,14 @@
 @media(max-width:650px){.scan-qr-dialog,.today-attendance-dialog{padding:16px;width:calc(100vw - 20px);max-height:92dvh}.today-attendance-dialog h2,.scan-qr-dialog h2{font-size:19px}.today-attendance-dialog td{overflow-wrap:anywhere}}
 
 /* Spreadsheet layout stays a grid inside the dialog on every screen size. */
-.today-attendance-dialog{width:min(1180px,calc(100vw - 32px))}
+.today-attendance-dialog{width:min(760px,calc(100vw - 32px))}
 .attendance-sheet-scroll{max-height:60dvh;overflow:auto;border:1px solid #c9d5e3;border-radius:6px;background:#fff}
-.today-attendance-dialog .attendance-sheet{width:100%;min-width:760px;table-layout:auto;border-collapse:separate;border-spacing:0}
+.today-attendance-dialog .attendance-sheet{width:100%;min-width:0;table-layout:fixed;border-collapse:separate;border-spacing:0}
 .attendance-sheet-caption{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
-.today-attendance-dialog .attendance-sheet :is(th,td){padding:10px 12px;border-right:1px solid #dce3ec;border-bottom:1px solid #dce3ec;font-size:13px;line-height:1.45;text-align:left;vertical-align:middle;white-space:nowrap;background:#fff;color:#24364b}
+.today-attendance-dialog .attendance-sheet :is(th,td){padding:10px 12px;border-right:1px solid #dce3ec;border-bottom:1px solid #dce3ec;font-size:13px;line-height:1.45;text-align:left;vertical-align:middle;white-space:normal;overflow-wrap:anywhere;background:#fff;color:#24364b}
 .today-attendance-dialog .attendance-sheet thead{position:sticky;top:0;z-index:2}
 .today-attendance-dialog .attendance-sheet thead th{background:#edf4ff;color:#234973;font-weight:600}
-.today-attendance-dialog .attendance-sheet tr>:first-child{position:sticky;left:0;min-width:42px;text-align:center;background:#edf2f8;color:#53677e;font-weight:500}
+.today-attendance-dialog .attendance-sheet tr>:first-child{width:32%;font-weight:600}.today-attendance-dialog .attendance-sheet tr>:nth-child(2){width:38%}.today-attendance-dialog .attendance-sheet tr>:nth-child(3){width:30%}
 .today-attendance-dialog .attendance-sheet tbody tr:hover td{background:#f2f7ff}
 .today-attendance-dialog .attendance-sheet .attendance-sheet-message{text-align:center;height:120px;color:#5b6e83}
 .attendance-sheet-status{font-size:12px;font-weight:600;color:#14773b;background:#edf9f1;border:1px solid #bfe7cc;border-radius:4px;padding:3px 8px}
@@ -29,3 +29,5 @@
 
 .scan-qr-dialog .scanner-close-icon{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:40px;height:40px;min-width:40px;padding:0;border:1px solid #fecdd3;border-radius:8px;background:#fff1f2;color:#be123c;box-shadow:none}
 .scan-qr-dialog .scanner-close-icon:hover{background:#ffe4e6}
+
+@media(max-width:480px){.today-attendance-dialog .attendance-sheet :is(th,td){padding:10px 7px;font-size:12px}.today-attendance-dialog>header p{font-size:12px}.today-attendance-dialog .attendance-sheet tr>:first-child{width:30%}.today-attendance-dialog .attendance-sheet tr>:nth-child(2){width:40%}}
