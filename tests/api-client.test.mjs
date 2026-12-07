@@ -247,3 +247,18 @@ test('background refresh bypasses cached data and updates the next screen read',
   if(originalWindow===undefined)delete globalThis.window;else globalThis.window=originalWindow;
  }
 });
+
+
+test('startup snapshots avoid duplicate workspace and plan reads but cannot survive identity changes',async()=>{
+ const {createReadCacheSeed}=await import('../lib/api-client.mjs');
+ const originalWindow=globalThis.window,originalFetch=globalThis.fetch;let calls=0;
+ globalThis.window={dispatchEvent(){}};globalThis.fetch=async()=>{calls++;return response(200,{fresh:true});};clearApiReadCache();
+ try{
+  const seed=createReadCacheSeed(),workspace={members:[{id:1}],plans:[{id:2}]};
+  seed('workspace',workspace);seed('plans',workspace.plans);
+  assert.deepEqual(await requestApi('workspace'),workspace);assert.deepEqual(await requestApi('plans'),workspace.plans);assert.equal(calls,0);
+  clearApiReadCache();seed('workspace',workspace);
+  assert.deepEqual(await requestApi('workspace'),{fresh:true});assert.equal(calls,1);
+  seed('me',{id:999});assert.deepEqual(await requestApi('me'),{fresh:true});assert.equal(calls,2);
+ }finally{clearApiReadCache();globalThis.fetch=originalFetch;if(originalWindow===undefined)delete globalThis.window;else globalThis.window=originalWindow;}
+});

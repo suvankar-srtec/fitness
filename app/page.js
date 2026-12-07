@@ -55,7 +55,8 @@ const membershipPages={'assign-membership':'Assign Membership','membership-payme
 const PlanCards=dynamic(()=>import('./components/PlanCards'));
 const PlanPackageSelect=dynamic(()=>import('./components/PlanPackageSelect'));
 import SidebarMenu from './components/SidebarMenu';
-import ManagementModules,{moduleLabels} from './components/ManagementModules';
+import {moduleLabels} from './components/management-module-labels.mjs';
+const ManagementModules=dynamic(()=>import('./components/ManagementModules'));
 import AccountActions from './components/AccountActions';
 import SidebarLogout from './components/SidebarLogout';
 

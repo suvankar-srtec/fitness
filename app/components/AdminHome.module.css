@@ -39,3 +39,23 @@
 .dashboard .locationRow:hover,.dashboard .locationRow:focus-visible{background:#dceafe;outline:2px solid #145cc2;outline-offset:1px}
 @media(max-width:650px){.locationPicker{align-items:stretch}.locationPicker select{flex:1;min-width:0}.locationBreakdown{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:380px){.locationBreakdown{grid-template-columns:1fr}}
+
+/* Reserve room for actions instead of letting long names push Renew offscreen. */
+@media(min-width:851px){
+ .membersPanel .tableWrap table{table-layout:fixed;min-width:0}
+ .membersPanel .tableWrap th:last-child,.membersPanel .tableWrap td:last-child{width:174px}
+ .membersPanel .tableWrap th:first-child{width:23%}
+ .membersPanel .tableWrap th:nth-child(2){width:16%}
+ .membersPanel .tableWrap th:nth-child(3){width:18%}
+ .membersPanel .tableWrap td{white-space:normal;overflow-wrap:anywhere}
+ .membersPanel .person,.membersPanel .person>div{min-width:0}
+ .membersPanel .person{flex-wrap:wrap;gap:7px}
+ .membersPanel .person>div{flex:1 1 80px}
+ .membersPanel .planBadge{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+ .membersPanel .memberActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;width:100%}
+ .membersPanel .memberActions button,.membersPanel .memberActions a{min-width:0;min-height:30px;padding:5px 7px}
+ .membersPanel .memberActions .renewAction{grid-column:1/-1}
+}
+.membersPanel .memberActions .renewAction{background:var(--gym-accent,#1763c6)!important;color:#fff!important;border-color:var(--gym-accent,#1763c6);font-weight:700}
+.membersPanel .memberActions .renewAction:hover:not(:disabled){filter:brightness(.9)}
+.membersPanel .memberActions .renewAction:focus-visible{outline:2px solid var(--gym-accent,#1763c6);outline-offset:2px}
