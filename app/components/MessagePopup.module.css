@@ -1,3 +1,19 @@
 .popup{position:fixed;inset:0;width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);margin:auto;padding:24px;border:1px solid #dce6f3;border-radius:18px;background:#fff;color:#172b4d;box-shadow:0 24px 80px #102b5040;overflow:auto}.popup::backdrop{background:#11233f66;backdrop-filter:blur(2px)}.popup header{display:flex;align-items:center;gap:12px}.popup h2{margin:0;font-size:20px;color:#145cc2}.icon{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#edf4ff;color:#1664ce;font-size:21px;font-weight:700}.popup .close{margin-left:auto;padding:0;width:32px;height:32px;background:#f1f5fa;color:#425570;border:0;border-radius:8px;font-size:24px}.body{margin:20px 0;line-height:1.6;font-size:15px;overflow-wrap:anywhere}.body button{margin-left:8px}.popup footer{display:flex;justify-content:flex-end}.popup footer button{min-width:88px;padding:10px 22px;border:0;border-radius:9px;background:#1765cf;color:white;font-size:14px;font-weight:600}.popup button:focus-visible{outline:3px solid #91bfff;outline-offset:3px}
 
 .popup footer{gap:10px}.popup footer .cancel{background:#edf3fb;color:#315273}
+
+/* Expired subscriptions have a dedicated support card. */
+.popup.subscription{width:min(390px,calc(100vw - 32px));padding:0;border:0;border-radius:18px;background:#fff;color:#293445;overflow-x:hidden;box-shadow:0 26px 80px #18202d50}
+.subscriptionHero{position:relative;display:grid;place-items:center;height:145px;padding:12px 20px 24px;background:linear-gradient(135deg,#fa7295,#ef3059 65%,#d91d48);isolation:isolate;overflow:hidden}
+.subscriptionHero::after{content:'';position:absolute;z-index:-1;bottom:-1px;left:-10%;width:120%;height:29px;border-radius:50% 50% 0 0 / 100% 100% 0 0;background:#fff}
+.subscriptionHero>span{font-size:74px;font-weight:900;font-style:italic;letter-spacing:-5px;line-height:1;color:#fff;transform:rotate(-7deg);text-shadow:0 3px 0 #a7183930}
+.popup .subscriptionClose{position:absolute;right:12px;top:12px;display:grid;place-items:center;width:30px;height:30px;min-height:30px;margin:0;padding:0;border:1px solid #ffffff99;border-radius:50%;background:#ffffffeb;color:#bd2044;font-size:24px;line-height:1}
+.subscriptionContent{padding:13px 26px 25px;text-align:center}
+.popup .subscriptionContent h2{font-size:23px;line-height:1.3;color:#b91f42;margin:0 0 10px}
+.subscriptionContent p{font-size:14px;line-height:1.6;margin:0;color:#536174;overflow-wrap:anywhere}
+.supportContacts{display:grid;gap:8px;margin:17px 0 20px}
+.supportContacts a{display:flex;align-items:center;justify-content:center;min-height:42px;padding:9px 12px;border:1px solid #f1cfda;border-radius:9px;background:#fff5f8;color:#9c2040;font-size:15px;font-weight:650;text-decoration:none;overflow-wrap:anywhere}
+.supportContacts a:hover{background:#ffe8ef;text-decoration:underline}
+.popup .subscriptionDone{width:100%;min-height:44px;padding:11px 20px;margin:0;border:0;border-radius:24px;background:linear-gradient(100deg,#f05b7d,#dc244f)!important;color:#fff!important;font-size:14px;font-weight:700;letter-spacing:.3px}
+.subscription :is(button,a):focus-visible{outline:3px solid #d72450;outline-offset:3px}
+@media(max-height:530px){.subscriptionHero{height:100px}.subscriptionHero>span{font-size:57px}.subscriptionContent{padding:8px 20px 18px}.supportContacts{gap:6px;margin:10px 0 12px}}

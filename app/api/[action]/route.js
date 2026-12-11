@@ -255,7 +255,7 @@ try {
    const b=await req.json(),plan=validatePlan(b);if(plan.error)return fail(plan.error,400);
    if(req.method==='PATCH'){
     if(!Number.isInteger(b.id)||b.id<=0)return fail('Invalid plan',400);
-    const [updated]=await sql`UPDATE plans SET name=${plan.name},duration_days=${plan.durationDays},amount=${plan.amount},description=${plan.description},category=${plan.category} WHERE id=${b.id} AND (${u.role}='superadmin' OR admin_id=${gymId}) AND archived=FALSE RETURNING id,name,duration_days,amount,description,category`;
+    const [updated]=await sql`UPDATE plans SET name=${plan.name},duration_days=COALESCE(${plan.durationDays},duration_days),amount=${plan.amount},description=${plan.description},category=${plan.category} WHERE id=${b.id} AND (${u.role}='superadmin' OR admin_id=${gymId}) AND archived=FALSE RETURNING id,name,duration_days,amount,description,category`;
     return updated?response(updated):fail('Plan not found',404);
    }
    const adminId=u.role==='admin'?u.id:Number(b.adminId);

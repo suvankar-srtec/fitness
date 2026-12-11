@@ -262,3 +262,9 @@ test('startup snapshots avoid duplicate workspace and plan reads but cannot surv
   seed('me',{id:999});assert.deepEqual(await requestApi('me'),{fresh:true});assert.equal(calls,2);
  }finally{clearApiReadCache();globalThis.fetch=originalFetch;if(originalWindow===undefined)delete globalThis.window;else globalThis.window=originalWindow;}
 });
+
+
+test('expired subscriptions show the support dialog and retain access denial without a browser alert',async()=>{
+ const old=globalThis.window,events=[];globalThis.window={alert(){throw Error('Unexpected browser alert');},dispatchEvent:event=>events.push({type:event.type,detail:event.detail})};
+ try{await assert.rejects(requestApi('workspace','GET',undefined,{fetcher:async()=>response(403,{error:'Subscription has expired.',code:'SUBSCRIPTION_EXPIRED'})}),error=>error.status===403&&error.code==='SUBSCRIPTION_EXPIRED');const notices=events.filter(e=>e.type==='gym-message');assert.equal(notices.length,1);assert.equal(notices[0].detail.code,'SUBSCRIPTION_EXPIRED');assert.equal(events.filter(e=>e.type==='gym-session-expired').length,1);}finally{if(old===undefined)delete globalThis.window;else globalThis.window=old;}
+});

@@ -19,3 +19,5 @@ test('manual edits replace saved dates and custom rows preserve separately enter
  const result=await priceMemberPlans(async()=>[plan],7,[row,custom],{primaryId:1,existing:[{planId:1,validFrom:'2026-01-01',validTo:'2026-12-31'}]});assert.equal(result.validFrom,'2026-12-01');assert.equal(result.validTo,row.validTo);assert.equal(result.planItems[0].validFrom,row.validFrom);assert.equal(result.planItems[1].durationDays,10);assert.equal(result.planItems[1].durationMonths,undefined);
  const invalid=await priceMemberPlans(async()=>[plan],7,[{...row,validTo:'2027-01-09'}],{primaryId:1});assert.ok(invalid.error);
 });
+
+test('a catalog plan without duration uses the manually selected membership dates',async()=>{const result=await priceMemberPlans(async()=>[{...plan,duration_days:null}],7,[row],{primaryId:1});assert.equal(result.error,undefined);assert.equal(result.planItems[0].durationDays,30);assert.equal(result.validFrom,row.validFrom);assert.equal(result.validTo,row.validTo);assert.equal(result.planNetTotal,'12000.00');});

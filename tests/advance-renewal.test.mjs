@@ -44,3 +44,5 @@ test('manual renewal validity is validated and passed into scoped server-priced 
  const response=await advanceRenewal(request({...body,manualValidity:true,durationDays:45,validFrom:'2027-04-01',validTo:'2027-05-15'}),{role:'admin',id:7},sql);
  assert.equal(response.status,201);assert.ok(calls[1].values.includes('2027-04-01'));assert.ok(calls[1].values.includes(45));assert.match(calls[1].text,/CASE WHEN \? THEN \?::integer ELSE p.duration_days END/);assert.match(calls[1].text,/p.amount=\?::numeric/);
 });
+
+test('renewal includes catalog plans without duration when membership dates are entered manually',()=>{assert.deepEqual(renewalPlanOptions([{id:1,name:'Manual',amount:800,duration_days:null}]).map(p=>p.id),[1]);});

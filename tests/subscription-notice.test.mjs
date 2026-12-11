@@ -1,0 +1,5 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {digigraptekSupport,isSubscriptionNotice,subscriptionExpiredMessage} from '../lib/subscription-notice.mjs';
+test('expired subscription text supplies the configured public Digigraptek contacts',()=>{assert.match(subscriptionExpiredMessage,/Subscription has expired/);assert.ok(subscriptionExpiredMessage.includes(digigraptekSupport.phoneLabel));assert.ok(subscriptionExpiredMessage.includes(digigraptekSupport.email));assert.equal(digigraptekSupport.phone,'+919230965297');});
+test('both existing and new subscription errors use the support notice without changing other dialogs',()=>{for(const text of ['Organization subscription is not active. Contact superadmin.',subscriptionExpiredMessage])assert.equal(isSubscriptionNotice(text),true);assert.equal(isSubscriptionNotice('Unavailable','SUBSCRIPTION_EXPIRED'),true);for(const text of ['Membership expired','Session expired','This organization has reached its active member limit. Contact superadmin.'])assert.equal(isSubscriptionNotice(text),false);});
