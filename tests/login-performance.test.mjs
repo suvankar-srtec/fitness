@@ -30,3 +30,10 @@ test('User ID login works for every organization role without a phone input',asy
 });
 
 test('shared phone requires User ID and never creates a session by guessing',async()=>{const f=fixture({account_count:3,staff:null});const r=await loginApi(req(),f.sql);assert.equal(r.status,409);assert.equal((await r.json()).code,'ACCOUNT_SELECTION_REQUIRED');assert.equal(f.counts().transactions,0);const chosen=fixture({account_count:3});assert.equal((await loginApi(req({userId:account.public_id}),chosen.sql)).status,200);});
+
+
+test('subscription notice identifies only the verified account organization for every role',async()=>{
+ for(const role of ['admin','manager','supervisor','member']){const user={...account,role,gym_name:'Fit Fusion',subscription_active:false,admin_id:8,location_id:3,location_name:'Branch'};const f=fixture(role==='member'?{staff:null,member:user}:{staff:user});const response=await loginApi(req(),f.sql),body=await response.json();assert.equal(response.status,403);assert.equal(body.organizationName,'Fit Fusion');assert.equal(body.code,'SUBSCRIPTION_EXPIRED');assert.equal(f.counts().transactions,0);}
+ const wrong=fixture({staff:{...account,gym_name:'Private Company',subscription_active:false}});const denied=await loginApi(req({password:'wrong-password'}),wrong.sql);assert.equal(denied.status,401);assert.equal((await denied.json()).organizationName,undefined);
+ const shared=fixture({account_count:2,staff:null});const ambiguous=await loginApi(req(),shared.sql);assert.equal(ambiguous.status,409);assert.equal((await ambiguous.json()).organizationName,undefined);
+});
