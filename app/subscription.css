@@ -6,3 +6,17 @@
 .user-editor [hidden]{display:none!important}.edit-subscription-tabs{padding:12px 28px 0;margin-bottom:0;flex-shrink:0}.subscription-tabs button[aria-pressed=true]{background:#1763c6;color:#fff}.subscription-editor{min-height:0;overflow-y:auto}
 
 .subscription-hint-asterisks{color:#dc2626;font-weight:700}
+
+.admin-creation-wizard .subscription-tabs{flex-wrap:wrap}.admin-creation-wizard .subscription-tabs button{flex:1 1 auto;white-space:nowrap}
+
+.edit-subscription-tabs{flex-wrap:wrap}.organization-edit-theme{padding:18px 28px;min-width:0}@media(max-width:600px){.organization-edit-theme{padding:14px}}
+
+/* Keep creation actions visible while long theme/role panels scroll. */
+body .admin-creation-wizard{overflow:hidden}
+body .admin-creation-wizard>form{display:flex;flex-direction:column;min-height:0;max-height:calc(100dvh - 82px)}
+body .admin-creation-wizard>form>header,body .admin-creation-wizard>form>.subscription-tabs,body .admin-creation-wizard>form>footer{flex:0 0 auto}
+body .admin-creation-wizard>form>header{margin-bottom:12px}
+body .admin-creation-wizard>form>.subscription-tabs{margin-bottom:12px}
+body .admin-creation-wizard .admin-creation-panel{flex:1 1 auto;min-height:0;overflow:auto;padding:2px}
+body .admin-creation-wizard>form>footer{margin-top:12px;padding-top:12px;border-top:1px solid #dce5ef}
+@media(max-width:700px){body .admin-creation-wizard>form{max-height:calc(100dvh - 66px)}}

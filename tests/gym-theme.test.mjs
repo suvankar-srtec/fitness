@@ -15,3 +15,7 @@ test('all gym staff profiles expose their resolved gym logo; superadmin stays ne
  for(const role of ['admin','manager','supervisor'])assert.equal(publicUser({role,gym_logo:'logo'}).gymLogo,'logo');
  assert.equal(publicUser({role:'superadmin',gym_logo:'legacy'}).gymLogo,'');
 });
+
+test('staff and member profiles inherit the owning company theme',async()=>{const {memberProfile}=await import('../lib/member-access.mjs');for(const role of ['admin','manager','supervisor'])assert.equal(publicUser({role,organization_access:{theme:'minimalism'}}).gymTheme,'minimalism');assert.equal(memberProfile({organization_access:{theme:'glassmorphism'}}).gymTheme,'glassmorphism');});
+
+test('previous company theme choices map to the new designs',async()=>{const {companyTheme}=await import('../lib/organization-theme-options.mjs');assert.equal(companyTheme({theme:'bento'}),'minimalism');assert.equal(companyTheme({theme:'brutalism'}),'flat');});

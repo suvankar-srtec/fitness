@@ -2,15 +2,16 @@
 import {Children,isValidElement,useEffect,useRef,useState} from 'react';
 import styles from './MessagePopup.module.css';
 import {digigraptekSupport,isSubscriptionNotice} from '../../lib/subscription-notice.mjs';
+import {isTransientConnectionMessage} from '../../lib/recovery-utils.mjs';
 import {isSilentCancellation} from '../../lib/silent-notices.mjs';
 const eventName='gym-message';
-export function showMessage(message,options={}){if(!message||isSilentCancellation(message))return;window.dispatchEvent(new CustomEvent(eventName,{detail:{message:String(message),code:options.code,organizationName:options.organizationName}}));}
+export function showMessage(message,options={}){if(!message||isSilentCancellation(message))return;if(isTransientConnectionMessage(String(message))){window.dispatchEvent(new Event('gym-connection-issue'));return;}window.dispatchEvent(new CustomEvent(eventName,{detail:{message:String(message),code:options.code,organizationName:options.organizationName}}));}
 export function confirmMessage(message){return new Promise(resolve=>window.dispatchEvent(new CustomEvent(eventName,{detail:{message,resolve}})));}
 function textContent(value){return Children.toArray(value).map(child=>isValidElement(child)?textContent(child.props.children):String(child)).join(' ').trim();}
 export function MessageNotice({children}){
  const message=textContent(children);
- useEffect(()=>{if(message&&!isSilentCancellation(message))window.dispatchEvent(new CustomEvent(eventName,{detail:{message,content:children}}));},[message]);
- return null;
+ useEffect(()=>{if(message&&!isSilentCancellation(message)){if(isTransientConnectionMessage(message))window.dispatchEvent(new Event('gym-connection-issue'));else window.dispatchEvent(new CustomEvent(eventName,{detail:{message,content:children}}));}},[message]);
+ return isTransientConnectionMessage(message)?<p role="status">Reconnecting. Your data will update automatically.</p>:null;
 }
 export default function MessagePopup(){
  const [messages,setMessages]=useState([]);
@@ -18,7 +19,7 @@ export default function MessagePopup(){
  const active=messages[0];
  const subscription=!active?.resolve&&isSubscriptionNotice(active?.message,active?.code);
  useEffect(()=>{
-  const enqueue=event=>{const item=event.detail;if(!item?.message||!item.resolve&&isSilentCancellation(item))return;setMessages(previous=>{const existing=!item.resolve&&previous.find(entry=>entry.message===item.message&&(!entry.organizationName||!item.organizationName||entry.organizationName===item.organizationName));if(!existing)return [...previous,item];if(item.organizationName&&!existing.organizationName)return previous.map(entry=>entry===existing?{...entry,organizationName:item.organizationName}:entry);return previous;});};
+  const enqueue=event=>{const item=event.detail;if(!item?.message||!item.resolve&&isSilentCancellation(item))return;if(!item.resolve&&isTransientConnectionMessage(String(item.message))){window.dispatchEvent(new Event('gym-connection-issue'));return;}setMessages(previous=>{const existing=!item.resolve&&previous.find(entry=>entry.message===item.message&&(!entry.organizationName||!item.organizationName||entry.organizationName===item.organizationName));if(!existing)return [...previous,item];if(item.organizationName&&!existing.organizationName)return previous.map(entry=>entry===existing?{...entry,organizationName:item.organizationName}:entry);return previous;});};
   let validating=false;
   const invalid=event=>{event.preventDefault();if(validating)return;validating=true;queueMicrotask(()=>{validating=false;});const input=event.target;window.dispatchEvent(new CustomEvent(eventName,{detail:{message:input.validationMessage,target:input}}));};
   window.addEventListener(eventName,enqueue);document.addEventListener('invalid',invalid,true);
