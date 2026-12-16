@@ -12,6 +12,7 @@ import GymBrand from './GymBrand';
 import NavigationLogoCard from './NavigationLogoCard';
 import Announcements from './Announcements';
 import MobileNavigation from './MobileNavigation';
+import SidebarMenu from './SidebarMenu';
 import MemberQueries from './MemberQueries';
 
 import PaymentInfo from './PaymentInfo';
@@ -23,7 +24,7 @@ import {beginLoading} from '../../lib/loading-state.mjs';
 import {requestApi} from '../../lib/api-client.mjs';
 function dateLabel(value){const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(value||'');return m?`${m[3]}-${m[2]}-${m[1]}`:'-';}
 function MenuIcon({name}){return <NavigationIcon name={name}/>;}
-const menus=[['overview','Overview'],['payment','Payments'],['box','Supplements'],['orders','Orders'],['videos','Videos'],['pass','My pass'],['help','Help']];
+const menus=[['overview','Overview'],['payment','Payments'],['box','Supplements'],['orders','Orders'],['announcements','Announcements'],['videos','Videos'],['pass','My pass'],['help','Help']];
 export default function MemberDashboard({user,onSignOut}){
  const [paymentData,setPaymentData]=useState(null),[helpOpen,setHelpOpen]=useState(false);
  const daysLeft=Math.ceil((Date.parse(String(user.validTo).slice(0,10)+'T00:00:00Z')-Date.parse(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())+'T00:00:00Z'))/86400000);
@@ -50,7 +51,7 @@ export default function MemberDashboard({user,onSignOut}){
   },300);
   return()=>{active=false;clearTimeout(timer);controller.abort();if(objectUrl)URL.revokeObjectURL(objectUrl);};
  },[user.id,user.validFrom,user.validTo,user.plan,user.name,user.gymLogo,passRetry,service]);
- const memberNavigation=(<nav className="sidebar-actions" aria-label="Member menu">{menus.filter(([key])=>canUseScreen(user,key)).map(([key,label])=><button type="button" className="dashboard-nav" key={key} title={label} aria-label={label} aria-current={service===key?'page':undefined} onClick={()=>key==='help'?setHelpOpen(true):setService(key)}><MenuIcon name={key}/><span>{label}</span></button>)}</nav>);
+ const memberNavigation=(<nav className="sidebar-actions" aria-label="Member menu">{menus.filter(([key])=>!['announcements','videos'].includes(key)&&canUseScreen(user,key)).map(([key,label])=><button type="button" className="dashboard-nav" key={key} title={label} aria-label={label} aria-current={service===key?'page':undefined} onClick={()=>key==='help'?setHelpOpen(true):setService(key)}><MenuIcon name={key}/><span>{label}</span></button>)}{['announcements','videos'].some(key=>canUseScreen(user,key))&&<SidebarMenu label="Media" icon={<MenuIcon name="media"/>}>{[['announcements','Announcements'],['videos','Videos']].filter(([key])=>canUseScreen(user,key)).map(([key,label])=><button type="button" key={key} aria-current={service===key?'page':undefined} onClick={()=>setService(key)}>{label}</button>)}</SidebarMenu>}</nav>);
  return <div data-workspace-role="member" className="app management-app member-workspace"><aside className="sidebar"><MobileNavigation user={user} onSignOut={onSignOut}>{memberNavigation}</MobileNavigation><div className="sidebar-identity"><GymBrand/><NavigationLogoCard user={user}/></div><div className="management-nav-wrap">{memberNavigation}</div><SidebarLogout onSignOut={onSignOut}/><span className="nav-brand-credit">Powered by Digigraptek</span></aside><main className={styles.dashboard+(service==='pass'?' '+styles.passDashboard:'')}>
  {helpOpen&&<MemberQueries role="member" onClose={()=>setHelpOpen(false)}/>}
  <header className="workspace-topbar"><h1>{menus.find(([key])=>key===service)?.[1]}</h1><AccountActions role="member" user={user} onSignOut={onSignOut}/></header>
@@ -60,6 +61,7 @@ export default function MemberDashboard({user,onSignOut}){
  {service==='overview'&&<><section className={styles.summary} aria-label="Membership summary"><article data-card-surface=""><span>Plan</span><strong>{user.plan||'No plan'}</strong></article><article data-card-surface=""><span>Validity</span><strong className={styles.validity}>{dateLabel(user.validFrom)} <span aria-hidden="true"> / </span>{dateLabel(user.validTo)}</strong></article>{canUseFeature(user,'attendance')&&<article data-card-surface=""><span>Days present{attendance.month?' / '+new Intl.DateTimeFormat('en-GB',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(attendance.month+'-01T00:00:00Z')):''}</span><strong>{attendance.loading?'...':attendance.days}</strong></article>}</section>{canUseFeature(user,'announcements')&&<Announcements user={user} readOnly/>}{canUseFeature(user,'attendance')&&<MemberTimeCalendar name={user.name} onAttendanceChange={setAttendance}/>}{canUseFeature(user,'videos')&&<section data-card-surface="" className={styles.videos}><div className={styles.sectionHeading}><span className={styles.sectionIcon}><MenuIcon name="videos"/></span><h2>Videos</h2></div><VideoLibrary/></section>}</>}
  {service==='payment'&&<PaymentInfo initialData={paymentData} onData={setPaymentData}/>}
  {(service==='box'||service==='orders')&&<Supplements key={service} view={service==='orders'?'orders':'products'}/>}
+ {service==='announcements'&&<Announcements user={user} readOnly/>}
  {service==='videos'&&<section data-card-surface="" className={styles.videos}><VideoLibrary/></section>}
  {service==='pass'&&<section data-card-surface="" className={styles.passView} id="member-pass">{passImage?<img src={passImage} alt={`${user.name}'s organization pass`}/>:<div role="status">{passError?<><p>{passError}</p><button type="button" onClick={()=>setPassRetry(value=>value+1)}>Retry</button></>:'Loading your pass…'}</div>}<div className={styles.passMetadata}><strong>{user.plan}</strong><p>{dateLabel(user.validFrom)} / {dateLabel(user.validTo)}</p>{user.gymPhone&&<a href={'tel:'+user.gymPhone}>Contact organization</a>}</div><DashboardBackButton/></section>}
  </div></div><AppFooter/></main></div>;
