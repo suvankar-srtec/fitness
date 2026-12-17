@@ -60,3 +60,19 @@ test('admin and manager lead lists return the latest follow-up description with 
   });assert.equal(result.status,200);assert.equal((await result.json())[0].last_description,'Requested a trial');
  }
 });
+
+test('all lead fields are optional while supplied invalid values still fail',()=>{
+ assert.deepEqual(validateLead({}),{name:'',phone:'',gender:'',dob:null,description:'',address:''});
+ for(const field of ['name','phone','gender','dob','description']){const data={name:'Sample',phone:'+919876543210',gender:'Male',dob:'2000-01-01',description:'Note'};delete data[field];assert.equal(validateLead(data).error,undefined);}
+ assert.ok(validateLead({gender:'invalid'}).error);assert.ok(validateLead({phone:'bad'}).error);assert.ok(validateLead({description:'x'.repeat(2001)}).error);
+});
+test('phone-free lead creation does not treat other blank phones as duplicates',async()=>{
+ const queries=[];const sql=(parts,...values)=>{queries.push({text:parts.join('?'),values});return Promise.resolve([{id:12}]);};sql.transaction=async statements=>Promise.all(statements);
+ const result=await leadsApi(request('POST',{description:'New inquiry'}),{id:7,role:'admin'},sql);assert.equal(result.status,201);const insert=queries.find(q=>q.text.includes('INSERT INTO gym_leads'));assert.equal(insert.values[3],'');assert.match(insert.text,/AND \?<>'' AND phone=/);
+});
+
+test('lead address remains separate from remarks in validation and listing',async()=>{
+ assert.equal(validateLead({address:' Sample street ',description:'Call tomorrow'}).address,'Sample street');assert.ok(validateLead({address:'x'.repeat(2001)}).error);
+ const result=await leadsApi(request('GET'),{id:7,role:'admin'},async(parts)=>{assert.match(parts.join('?'),/lead.description,lead.address,/);return [{id:1,address:'Sample street',description:'Initial note',last_description:'Call tomorrow'}];});
+ const [row]=await result.json();assert.equal(row.address,'Sample street');assert.equal(row.last_description,'Call tomorrow');
+});
