@@ -36,3 +36,11 @@ test('native startup emits dashboard activity without waiting for workspace and 
 test('native startup never starts dashboard reads for a revoked session',async()=>{let calls=0;const response=await startupApi(new NextRequest('https://test/api/startup?native=1',{headers:{cookie:'session=revoked'}}),async()=>{calls++;return [];});assert.equal(response.status,401);assert.equal(calls,1);});
 
 test('expired startup preserves the verified organization for its support popup',async()=>{const old=globalThis.window,events=[];globalThis.window={dispatchEvent:e=>events.push(e)};try{await assert.rejects(readStartup(()=>{throw Error('Unexpected login');},{fetcher:async()=>Response.json({error:'Subscription has expired.',code:'SUBSCRIPTION_EXPIRED',organizationName:'Fit Fusion'},{status:403})}),error=>error.organizationName==='Fit Fusion'&&error.status===403);assert.equal(events.filter(e=>e.type==='gym-message')[0].detail.organizationName,'Fit Fusion');}finally{if(old===undefined)delete globalThis.window;else globalThis.window=old;}});
+
+test('interrupted startup recovers its verified workspace with a safe GET',async()=>{
+ const calls=[],profile={id:1,role:'admin'},data={members:[{id:2}],plans:[]};const fetcher=async(url,options)=>{calls.push({url,method:options.method||'GET'});if(url==='/api/startup')return new Response(JSON.stringify({type:'profile',data:profile})+'\n'+JSON.stringify({type:'error',status:503,error:'Temporary workspace failure'})+'\n');assert.equal(url,'/api/workspace');return Response.json(data);};
+ const result=await readStartup(()=>{}, {fetcher});assert.deepEqual(result,{profile,workspace:data});assert.deepEqual(calls,[{url:'/api/startup',method:'GET'},{url:'/api/workspace',method:'GET'}]);
+});
+test('startup access denials never trigger a workspace fallback',async()=>{
+ let calls=0;await assert.rejects(readStartup(()=>{},{fetcher:async()=>{calls++;return Response.json({error:'Access denied'},{status:403});}}),e=>e.status===403);assert.equal(calls,1);
+});

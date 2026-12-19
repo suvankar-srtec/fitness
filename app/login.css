@@ -7,7 +7,7 @@
 .login-mark svg{width:29px;height:29px}
 .login-panel-header h1{font-size:23px;letter-spacing:-.7px;color:#16345b}
 .login-form{padding:24px 28px 22px}
-.login-methods{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:#f0f4fa;border:1px solid #e6edf7;border-radius:12px;margin-bottom:24px}
+.login-methods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;background:#f0f4fa;border:1px solid #e6edf7;border-radius:12px;margin-bottom:24px}
 [data-gym-theme] .login-methods button{background:transparent!important;color:#62738b!important;min-height:40px;padding:8px;font-size:14px;font-weight:600;border:0;border-radius:8px;box-shadow:none}
 [data-gym-theme] .login-methods button[aria-pressed=true]{background:#fff!important;color:#1763c6!important;box-shadow:0 2px 6px #1c437014}
 [data-gym-theme] .login-methods button:hover{background:#e6eefb!important;color:#124fa0!important;filter:none}

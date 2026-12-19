@@ -37,3 +37,16 @@ test('subscription notice identifies only the verified account organization for 
  const wrong=fixture({staff:{...account,gym_name:'Private Company',subscription_active:false}});const denied=await loginApi(req({password:'wrong-password'}),wrong.sql);assert.equal(denied.status,401);assert.equal((await denied.json()).organizationName,undefined);
  const shared=fixture({account_count:2,staff:null});const ambiguous=await loginApi(req(),shared.sql);assert.equal(ambiguous.status,409);assert.equal((await ambiguous.json()).organizationName,undefined);
 });
+
+test('registered email login works for staff, members and the main superadmin',async()=>{
+ for(const role of ['admin','manager','supervisor','member','superadmin']){
+  const member=role==='member',user={...account,email:'sample@example.test',role,public_id:role==='superadmin'?'sp00':'demo01',created_by:8,location_id:3,location_name:'Default branch',admin_id:8,status:'Active',valid_from:'2020-01-01',valid_to:'2099-01-01'};
+  const f=fixture({staff:member?null:user,member:member?user:null});const r=await loginApi(req({phone:undefined,email:' SAMPLE@EXAMPLE.TEST '}),f.sql);assert.equal(r.status,200);assert.equal((await r.json()).role,role);assert.deepEqual(f.counts(),{lookups:1,transactions:1});
+ }
+});
+test('email login rejects malformed addresses and ambiguous, disabled or expired accounts',async()=>{
+ const malformed=fixture();assert.equal((await loginApi(req({email:'bad'}),malformed.sql)).status,400);assert.equal(malformed.counts().lookups,0);
+ const shared=fixture({account_count:2});const response=await loginApi(req({email:'sample@example.test'}),shared.sql);assert.equal(response.status,409);assert.equal((await response.json()).code,'ACCOUNT_SELECTION_REQUIRED');assert.equal(shared.counts().transactions,0);
+ for(const staff of [{...account,account_enabled:false},{...account,subscription_active:false}]){const f=fixture({staff});assert.ok([401,403].includes((await loginApi(req({email:'sample@example.test'}),f.sql)).status));assert.equal(f.counts().transactions,0);}
+ const wrong=fixture();assert.equal((await loginApi(req({email:'sample@example.test',password:'wrong'}),wrong.sql)).status,401);assert.equal(wrong.counts().transactions,0);
+});
