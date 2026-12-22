@@ -1,3 +1,4 @@
+import {deleteMember} from '../../../lib/member-delete-api.js';
 import {normalizeOrganizationAccess,organizationActionError,organizationCreationError,defaultOrganizationAccess} from '../../../lib/organization-access.mjs';
 import {todayAttendanceApi} from '../../../lib/today-attendance-api.js';
 import {priceMemberPlans} from '../../../lib/member-plan-items.mjs';
@@ -221,10 +222,11 @@ try {
   return updated.length?response(publicUser({...updated[0],location_name:assignedLocation?.name})):fail('User not found',404);
  }
  if(req.method==='DELETE'){
+  if(action==='members')return deleteMember(req,u,sql);
   const b=await req.json();if(!Number.isInteger(b.id)||b.id<=0)return fail('Invalid record',400);
   let deleted=[];
   if(action==='plans'&&u.role==='admin')deleted=await sql`UPDATE plans SET archived=TRUE WHERE id=${b.id} AND admin_id=${gymId} AND archived=FALSE RETURNING id`;
-  else if(action==='members')return fail('Members cannot be deleted. Renew the membership or move an expired member to Lead.',403);
+
   else if(action==='supervisors'&&['superadmin','admin'].includes(u.role))deleted=u.role==='superadmin'?await sql`UPDATE users SET archived_at=NOW() WHERE archived_at IS NULL AND id=${b.id} AND role='supervisor' RETURNING id`:await sql`UPDATE users SET archived_at=NOW() WHERE archived_at IS NULL AND id=${b.id} AND role='supervisor' AND created_by=${u.id} RETURNING id`;
   else if(action==='admins'&&u.role==='superadmin')deleted=await sql`UPDATE users SET archived_at=NOW() WHERE archived_at IS NULL AND id=${b.id} AND role='admin' RETURNING id`;
   else return fail('Access denied',403);

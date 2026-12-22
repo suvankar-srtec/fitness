@@ -80,3 +80,7 @@ body .workspace-topbar .workspace-topbar-actions .heading-admin-search{width:320
 :root[data-gym-theme][data-organization-theme] body [data-company-form][data-company-form][data-company-form][data-company-form][data-company-form][data-company-form] [data-payment-types] button[aria-pressed=true]{background:var(--brand-accent)!important;color:#fff!important}
 :root[data-gym-theme][data-organization-theme] body .app.management-app[data-workspace-role]>main td button:not(.secondary){background:var(--brand-accent)!important;color:#fff!important;border-color:var(--brand-accent)!important}
 :root[data-gym-theme][data-organization-theme] body .app.management-app[data-workspace-role]>main td button.secondary{background:var(--brand-soft)!important;color:var(--brand-ink)!important;border:1px solid var(--brand-field-border)!important}
+
+:root[data-gym-theme][data-organization-theme] body .app.management-app[data-workspace-role]>main [data-dashboard-memberactions] [data-dashboard-deleteaction]{background:var(--brand-negative-surface)!important;color:var(--brand-negative-ink)!important;border:1px solid var(--brand-negative-ink)!important;font-weight:600}
+
+:root[data-gym-theme][data-organization-theme] body .app.management-app[data-workspace-role]>main [data-dashboard-memberactions]:has([data-dashboard-deleteaction]) [data-dashboard-renewaction]{grid-column:auto!important}

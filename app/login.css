@@ -80,3 +80,6 @@
    white-space:normal!important;
  }
 }
+
+/* Unified website sign-in: one account field instead of method tabs. */
+.login-identity{display:grid;gap:8px;margin-bottom:18px}.login-identity h2{margin:0 0 14px;color:#18304d;font-size:24px;line-height:1.3}.login-identity label{margin:0;font-size:13px;font-weight:600;color:#46566b}.login-identity input{margin:0!important}.login-page .login-panel{border-radius:22px}.login-page .login-form .password-field{margin-top:0}.login-identity input::placeholder{color:#65758a}@media(max-width:420px){.login-identity label{font-size:12px}.login-identity h2{font-size:22px}}
