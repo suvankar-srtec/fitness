@@ -84,3 +84,5 @@ body .workspace-topbar .workspace-topbar-actions .heading-admin-search{width:320
 :root[data-gym-theme][data-organization-theme] body .app.management-app[data-workspace-role]>main [data-dashboard-memberactions] [data-dashboard-deleteaction]{background:var(--brand-negative-surface)!important;color:var(--brand-negative-ink)!important;border:1px solid var(--brand-negative-ink)!important;font-weight:600}
 
 :root[data-gym-theme][data-organization-theme] body .app.management-app[data-workspace-role]>main [data-dashboard-memberactions]:has([data-dashboard-deleteaction]) [data-dashboard-renewaction]{grid-column:auto!important}
+
+.delivery-choice{display:flex;flex-direction:column;gap:6px;min-width:0;font-size:13px;font-weight:600}.delivery-choice select{width:100%;min-height:42px;margin:0}.member-card-dialog{width:min(440px,calc(100vw - 28px));padding:24px;box-sizing:border-box;max-height:calc(100dvh - 28px);overflow:auto}.member-card-dialog h2{margin:0}.member-card-dialog .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:20px}[data-dashboard-memberactions] .member-card-send{grid-column:1/-1}

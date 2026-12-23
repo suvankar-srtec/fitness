@@ -19,6 +19,7 @@ Keep the repository at `/opt/membership-management`, and put runtime values in `
 - Copy the existing production DATABASE_URL unchanged, retaining its SSL settings.
 - Set APP_URL to https://mm.digigraptek.com.
 - Copy the current WhatsApp/email credentials if those features are required.
+- The website Send via selector supports WhatsApp, Email, or Both for member registration, renewal, and Send QR. WhatsApp uses the configured WapMonkey or Cloud provider. Email uses RESEND_API_KEY and RESEND_FROM_EMAIL; APP_URL must point to the public VPS website. Missing selected contacts or provider configuration are reported before saving registration/renewal. Resends show each selected channel result and reuse a request key to prevent duplicate sends. No database migration is required.
 - Set CRON_SECRET before enabling reminders.
 - Private uploaded videos still use the existing Vercel Blob store. On a VPS, provide BLOB_READ_WRITE_TOKEN explicitly rather than relying on Vercel's deployment identity. This does not move existing videos to local disk.
 

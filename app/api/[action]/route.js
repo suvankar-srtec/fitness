@@ -1,3 +1,4 @@
+import {deliveryError,deliverySetupError} from '../../../lib/card-delivery.mjs';
 import {deleteMember} from '../../../lib/member-delete-api.js';
 import {normalizeOrganizationAccess,organizationActionError,organizationCreationError,defaultOrganizationAccess} from '../../../lib/organization-access.mjs';
 import {todayAttendanceApi} from '../../../lib/today-attendance-api.js';
@@ -118,7 +119,7 @@ try {
  if(action==='employee-details')return await employeeDetails(req,u,sql);
  if(action==='member-queries')return memberQueriesApi(req,u,sql);
  if(action==='membership-addons')return membershipAddonsApi(req,u,sql);
- if(action==='membership-renew'){const result=await advanceRenewal(req,u,sql);if(result.status===201){const payment=await result.clone().json();after(async()=>{try{await sendPaymentPass(sql,u,{paymentId:payment.id});}catch{console.error('Automatic renewal WhatsApp delivery failed');}});}return result;}
+ if(action==='membership-renew'){const deliveryChannel=(await req.clone().json()).deliveryChannel;const result=await advanceRenewal(req,u,sql);if(result.status===201){const payment=await result.clone().json();after(async()=>{try{await sendPaymentPass(sql,u,{paymentId:payment.id,deliveryChannel});}catch{console.error('Automatic renewal WhatsApp delivery failed');}});}return result;}
  if(action==='member-groups')return memberGroupsApi(req,u,sql);
  if(action==='lead-followups')return leadFollowupsApi(req,u,sql);
  if(action==='leads')return leadsApi(req,u,sql);
@@ -327,9 +328,10 @@ try {
    const picture=await normalizeMemberPicture(b.profilePicture);
    if(b.trainerId!==undefined&&b.trainerId!==null&&b.trainerId!==''&&(!Number.isInteger(Number(b.trainerId))||Number(b.trainerId)<1))return fail('Select a valid trainer',400);
    if(/trainer/i.test(b.addonName||'')&&!b.trainerId)return fail('Select a trainer from this location',400);
+   if(b.deliveryChannel!==undefined){const denied=deliveryError(b.deliveryChannel,m);if(denied)return fail(denied,400);const setup=deliverySetupError(b.deliveryChannel);if(setup)return fail(setup,503);}
    const created=await createRegisteredMember(sql,{gymId,m,location,picture,b,token:tokenHash(b.registrationToken),...charge});
    if(!created)return fail('Plan, add-on price or registration changed. Reopen Add Member.',400);
-   after(async()=>{try{await sendPaymentPass(sql,u,{memberId:created.id});}catch{console.error('Automatic registration WhatsApp delivery failed');}});
+   after(async()=>{try{await sendPaymentPass(sql,u,{memberId:created.id,deliveryChannel:b.deliveryChannel});}catch{console.error('Automatic registration WhatsApp delivery failed');}});
    return response({memberId:created.public_id,registrationNo:created.public_id},201);
   }
  }
