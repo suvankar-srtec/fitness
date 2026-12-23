@@ -270,3 +270,12 @@ test('expired subscriptions show the support dialog and retain access denial wit
 });
 
 test('timed-out writes stay visible and are never retried like background reads',async()=>{const {isTransientConnectionMessage}=await import('../lib/recovery-utils.mjs');for(const method of ['POST','PATCH','DELETE']){let calls=0;await assert.rejects(requestApi('members',method,{name:'Example'},{fetcher:async()=>{calls++;throw Object.assign(new Error('timeout'),{name:'TimeoutError'});}}),error=>error.code==='REQUEST_TIMEOUT'&&!isTransientConnectionMessage(error.message)&&/Check whether it completed/.test(error.message));assert.equal(calls,1);}});
+
+test('returning to menus reuses data for 30 seconds and location lists for 60 seconds',async()=>{
+ const originalWindow=globalThis.window,originalFetch=globalThis.fetch,clock=Date.now;let now=100000,calls=0;globalThis.window={dispatchEvent(){}};Date.now=()=>now;globalThis.fetch=async()=>response(200,[{id:++calls}]);clearApiReadCache();
+ try{await requestApi('leads');await requestApi('gym-locations');await requestApi('plans');assert.equal(calls,3);now+=15000;await requestApi('leads');await requestApi('gym-locations');await requestApi('plans');assert.equal(calls,3);now+=16000;await requestApi('leads');await requestApi('gym-locations');assert.equal(calls,4);now+=30000;await requestApi('gym-locations');assert.equal(calls,5);}finally{clearApiReadCache();Date.now=clock;globalThis.fetch=originalFetch;if(originalWindow===undefined)delete globalThis.window;else globalThis.window=originalWindow;}
+});
+test('saving changes clears cached reference lists and sign-out clears navigation data',async()=>{
+ const originalWindow=globalThis.window,originalFetch=globalThis.fetch;globalThis.window={dispatchEvent(){}};let reads=0;globalThis.fetch=async(_url,options)=>options.method==='GET'?response(200,[{id:++reads}]):response(200,{ok:true});clearApiReadCache();
+ try{await requestApi('gym-locations');await requestApi('gym-locations');assert.equal(reads,1);await requestApi('gym-locations','POST',{name:'Sample'});await requestApi('gym-locations');assert.equal(reads,2);await requestApi('leads');await requestApi('logout','POST',{});await requestApi('leads');assert.equal(reads,4);}finally{clearApiReadCache();globalThis.fetch=originalFetch;if(originalWindow===undefined)delete globalThis.window;else globalThis.window=originalWindow;}
+});

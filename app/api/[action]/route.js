@@ -350,6 +350,8 @@ async function measuredHandle(request,context){
   action=typeof params?.action==='string'?params.action:'unknown';
   const result=await handle(request,context);
   status=result.status;
+  const timing='app;dur='+(performance.now()-started).toFixed(1),existing=result.headers.get('Server-Timing');
+  result.headers.set('Server-Timing',existing?existing+', '+timing:timing);
   return result;
  }finally{
   if(measuredActions.has(action)){
