@@ -91,3 +91,5 @@
 @media(max-width:999px){.preview.preview[data-design=claymorphism] .header h1,.preview.preview[data-design=flat] .header h1{font-size:30px}.preview[data-design=claymorphism] .header,.preview[data-design=flat] .header{min-height:110px}.preview[data-design=minimalism] .metrics{gap:0}.preview[data-design=neumorphism] .metrics>.card:first-child strong{font-size:42px}}
 
 .preview.preview.preview :is(table,thead,tbody,tr,th,td){background:transparent!important}.preview.preview.preview thead{background:var(--brand-soft)!important}
+
+.preview.preview .chart i{background:var(--brand-chart,var(--brand-accent))!important}.preview.preview .header{border-left-color:var(--brand-logo-primary,var(--brand-accent))!important}
