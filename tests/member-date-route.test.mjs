@@ -17,3 +17,10 @@ test('member edits reject date changes even for an existing record without a pla
  const sql=async(strings)=>strings.join('?').includes('JOIN sessions')?[user]:[{id:1,admin_id:8,plan_id:null,valid_from:'2026-11-01',valid_to:'2026-12-01'}];
  const response=await handler(sql)(request('PATCH',{id:1,validFrom:'2026-11-02',validTo:'2026-12-01'}),{params:{action:'members'}});assert.equal(response.status,409);assert.match((await response.json()).error,/dates cannot be changed/);
 });
+
+test('saving with deferred QR delivery returns the saved ID without scheduling any message',async()=>{
+ let queued=0,created=0;const sql=async(strings)=>{if(strings.join('?').includes('JOIN sessions'))return [user];throw Error('Unexpected query');};
+ const run=handler(sql,{resolveGymLocation:async()=>({id:3}),registrationCharge:async()=>({durationDays:30}),normalizeMemberPicture:async()=>null,createRegisteredMember:async()=>{created++;return {id:27,public_id:'ME-DEMO-27'};},after(){queued++;}});
+ const body={name:'Sample',phone:'9876543210',country:'IN',planId:1,gender:'Male',status:'Active',age:30,address:'',interestedArea:'',paymentMode:'Cash',registrationToken:'a'.repeat(64),deferCardDelivery:true};
+ const result=await run(request('POST',body),{params:{action:'members'}});assert.equal(result.status,201);assert.equal((await result.json()).id,27);assert.equal(created,1);assert.equal(queued,0);
+});

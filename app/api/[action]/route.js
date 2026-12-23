@@ -328,11 +328,12 @@ try {
    const picture=await normalizeMemberPicture(b.profilePicture);
    if(b.trainerId!==undefined&&b.trainerId!==null&&b.trainerId!==''&&(!Number.isInteger(Number(b.trainerId))||Number(b.trainerId)<1))return fail('Select a valid trainer',400);
    if(/trainer/i.test(b.addonName||'')&&!b.trainerId)return fail('Select a trainer from this location',400);
-   if(b.deliveryChannel!==undefined){const denied=deliveryError(b.deliveryChannel,m);if(denied)return fail(denied,400);const setup=deliverySetupError(b.deliveryChannel);if(setup)return fail(setup,503);}
+   if(b.deferCardDelivery!==undefined&&typeof b.deferCardDelivery!=='boolean')return fail('Invalid card delivery preference',400);
+   if(b.deferCardDelivery!==true&&b.deliveryChannel!==undefined){const denied=deliveryError(b.deliveryChannel,m);if(denied)return fail(denied,400);const setup=deliverySetupError(b.deliveryChannel);if(setup)return fail(setup,503);}
    const created=await createRegisteredMember(sql,{gymId,m,location,picture,b,token:tokenHash(b.registrationToken),...charge});
    if(!created)return fail('Plan, add-on price or registration changed. Reopen Add Member.',400);
-   after(async()=>{try{await sendPaymentPass(sql,u,{memberId:created.id,deliveryChannel:b.deliveryChannel});}catch{console.error('Automatic registration WhatsApp delivery failed');}});
-   return response({memberId:created.public_id,registrationNo:created.public_id},201);
+   if(b.deferCardDelivery!==true)after(async()=>{try{await sendPaymentPass(sql,u,{memberId:created.id,deliveryChannel:b.deliveryChannel});}catch{console.error('Automatic registration WhatsApp delivery failed');}});
+   return response({id:created.id,memberId:created.public_id,registrationNo:created.public_id},201);
   }
  }
  return fail('Method not allowed',405);
