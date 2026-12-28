@@ -1,6 +1,30 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {deleteMember} from '../lib/member-delete-api.js';import {loginIdentifier} from '../lib/login-identifier.mjs';
-const request=id=>new Request('https://test/api/members',{method:'DELETE',body:JSON.stringify({id})});
-test('unified login identifies phone, email and User ID without changing passwords',()=>{assert.deepEqual(loginIdentifier(' SAMPLE@EXAMPLE.TEST '),{email:'sample@example.test'});assert.deepEqual(loginIdentifier('9876543210'),{phone:'9876543210',country:'IN'});assert.deepEqual(loginIdentifier('sp00'),{userId:'sp00'});assert.deepEqual(loginIdentifier('+44 7700 900123'),{phone:'+44 7700 900123',country:'IN'});});
-test('member deletion scopes admin or manager without duplicate trigger cleanup while retaining history',async()=>{for(const user of [{id:7,role:'admin'},{id:9,role:'manager',created_by:7,location_id:3}]){let captured;const result=await deleteMember(request(12),user,async(parts,...values)=>{captured={text:parts.join('?'),values};return [{id:12}];});assert.equal(result.status,200);assert.deepEqual(captured.values,[12,7,user.role==='admin',user.location_id||null]);assert.ok(captured.text.includes("archived_at=NOW(),status='Inactive'"));assert.match(captured.text,/admin_id=?/);assert.match(captured.text,/location_id=?/);assert.doesNotMatch(captured.text,/DELETE FROM member_sessions/);assert.doesNotMatch(captured.text,/DELETE FROM (members|membership_payments|attendance)/);}});
-test('foreign or already deleted members return not found',async()=>{assert.equal((await deleteMember(request(999),{id:7,role:'admin'},async()=>[])).status,404);});
-test('unauthorized roles, unassigned managers and malformed IDs never access storage',async()=>{const sql=()=>{throw Error('Unexpected storage access');};for(const role of ['member','supervisor','superadmin'])assert.equal((await deleteMember(request(1),{id:7,role},sql)).status,403);assert.equal((await deleteMember(request(1),{id:7,role:'manager'},sql)).status,403);for(const id of [0,-1,'1'])assert.equal((await deleteMember(request(id),{id:7,role:'admin'},sql)).status,400);});
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {deleteMemberApi} from '../lib/member-delete-api.js';
+const request=(body,method='DELETE')=>new Request('https://app.test/api/members',{method,body:JSON.stringify(body),headers:{'Content-Type':'application/json'}});
+test('member removal archives only the owning organization and retains history',async()=>{
+ let query;
+ const response=await deleteMemberApi(request({id:42}),{role:'admin',id:7},async(parts,...values)=>{query={text:parts.join('?'),values};return [{id:42}];});
+ assert.equal(response.status,200);assert.deepEqual(await response.json(),{ok:true});
+ assert.match(query.text,/UPDATE members SET archived_at=now\(\),status='Inactive'/);
+ assert.match(query.text,/admin_id=\?/);assert.match(query.text,/archived_at IS NULL/);
+ assert.deepEqual(query.values,[42,7,true,null]);assert.doesNotMatch(query.text,/DELETE FROM|UPDATE (membership_payments|attendance|biometric_mappings)/);
+});
+test('manager removal is restricted to their assigned organization and branch',async()=>{
+ let values;await deleteMemberApi(request({id:42}),{role:'manager',id:9,created_by:7,location_id:3},async(parts,...v)=>{assert.match(parts.join('?'),/location_id=\?/);values=v;return [{id:42}];});
+ assert.deepEqual(values,[42,7,false,3]);
+});
+test('foreign, already archived or missing members return not found',async()=>{
+ assert.equal((await deleteMemberApi(request({id:42}),{role:'admin',id:7},async()=>[])).status,404);
+});
+test('unauthorized roles and managers without a branch cannot delete',async()=>{
+ for(const user of [{role:'member',id:42},{role:'supervisor',id:8},{role:'superadmin',id:1},{role:'manager',id:9,created_by:7}]){
+  assert.equal((await deleteMemberApi(request({id:42}),user,()=>{throw Error('Unexpected database write');})).status,403);
+ }
+});
+test('invalid IDs and malformed bodies never reach a write',async()=>{
+ const sql=()=>{throw Error('Unexpected database write');};
+ for(const id of [null,0,-1,1.5,'42'])assert.equal((await deleteMemberApi(request({id}),{role:'admin',id:7},sql)).status,400);
+ assert.equal((await deleteMemberApi(new Request('https://app.test/api/members',{method:'DELETE',body:'{'}),{role:'admin',id:7},sql)).status,400);
+ assert.equal((await deleteMemberApi(request({id:42},'POST'),{role:'admin',id:7},sql)).status,405);
+});

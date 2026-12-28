@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {gymTimeReport} from '../lib/gym-time-report.js';
 const request=(query='')=>new Request('https://gym.test/api/gym-time-report'+query);
 test('first/last report restricts manager to assigned gym and location',async()=>{
- let values;const sql=async(strings,...args)=>{values=args;assert.match(strings.join('?'),/a.source='qr'/);assert.match(strings.join('?'),/first_in_at/);return [{minutes:90}];};
+ let values;const sql=async(strings,...args)=>{values=args;assert.match(strings.join('?'),/a.source IN \('qr','biometric'\)/);assert.match(strings.join('?'),/first_in_at/);return [{minutes:90}];};
  const result=await gymTimeReport(request('?from=2026-11-01&to=2026-11-06'),{role:'manager',created_by:8,location_id:3},sql);
  assert.equal(result.status,200);assert.deepEqual(values,[8,false,3,'2026-11-01','2026-11-06']);assert.equal((await result.json())[0].minutes,90);
 
@@ -37,4 +37,14 @@ test('admin report starts member and employee reads before either finishes',asyn
  assert.equal(pending.length,2);
  pending.forEach(resolve=>resolve([]));
  assert.deepEqual(await (await result).json(),[]);
+});
+
+test('company report includes its admin and labels trainer attendance',async()=>{
+ const sql=async(strings,...values)=>{
+  const query=strings.join('?');if(!query.includes('staff_attendance'))return [];
+  assert.match(query,/u.role='admin' AND u.id=a.admin_id/);assert.match(query,/lower\(er.name\)='trainer'/);assert.match(query,/er.admin_id=a.admin_id/);assert.equal(values[0],8);
+  return [{id:1,staffRecordId:8,role:'admin',roleName:'Company admin',name:'Owner',date:'2026-11-06'},{id:2,staffRecordId:9,role:'trainer',roleName:'Trainer',name:'Trainer',date:'2026-11-06'}];
+ };
+ const response=await gymTimeReport(request('?from=2026-11-01&to=2026-11-06'),{role:'admin',id:8},sql);
+ const rows=await response.json();assert.equal(rows.length,2);assert.deepEqual(new Set(rows.map(row=>row.role)),new Set(['admin','trainer']));
 });
