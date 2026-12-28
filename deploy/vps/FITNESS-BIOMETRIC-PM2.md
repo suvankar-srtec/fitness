@@ -77,3 +77,30 @@ reader checks require an approved test user. Keep the old build for rollback;
 do not restore an older database over newly recorded payments or attendance.
 
 No VPS deployment or physical-reader success is implied by preparing this branch.
+
+## Independent MM receiver
+
+The inspected receiver `fitness-adms` belongs to biometric.digigraptek.com and a
+different database. Leave that process, port 8081, configuration and persistent
+data unchanged. MM uses its own process (`fitness-mm-adms`), port 8082, private
+configuration `/etc/fitness-mm-adms.env` and data `/var/lib/fitness-mm-adms`.
+
+Run `node deploy/vps/configure-mm-biometric.mjs` as root from the staged MM
+directory after the additive migrations. It creates private MM keys on the VPS,
+preserves the existing QR database/delivery settings, backs up configuration and
+updates only MM's staged environment. It refuses to replace a missing encryption
+key if encrypted templates already exist, or to repoint a different receiver.
+The command does not print secret values or restart any process.
+
+Start the dedicated receiver with the existing Node 26 interpreter and
+`--env-file=/etc/fitness-mm-adms.env`. Authenticated registry mode supports zero
+initial readers; unknown readers are detected but receive no commands or
+attendance acknowledgement until assigned. Initial registry retries can fail
+until MM's new API is exposed through the final HTTPS proxy cutover.
+
+Include `mm-biometric-nginx.locations.conf` inside MM's HTTPS server block to
+route the authenticated WebSocket endpoints to MM's receiver. Do not put a bare
+location snippet directly into the top-level conf.d glob. Back up and validate
+the virtual host with `nginx -t` before reloading. Raw terminal ADMS traffic uses
+the separately selected public receiver port; open only that port after the
+receiver is healthy and configure terminals only after the intended allocation.

@@ -7,6 +7,38 @@ import {once} from 'node:events';
 import {createCloudTest,cloudTestConnections} from '../deploy/cloud-adms/start.mjs';
 import {createHash} from 'node:crypto';
 import WebSocket from 'ws';
+
+test('empty bootstrap requires an explicit HTTPS origin and private registry authentication',()=>{
+ for(const patch of [{},{appOrigin:'https://mm.test'},{wakeToken:'b'.repeat(64)},{appOrigin:'http://mm.test',wakeToken:'b'.repeat(64)},{appOrigin:'https://mm.test',wakeToken:'short'}]){
+  assert.throws(()=>createCloudTest({connections:[],dataDirectory:join(tmpdir(),'must-not-create-adms'),...patch}));
+ }
+});
+
+test('an empty registry detects readers without commands, then accepts an authenticated assignment and restart',async()=>{
+ const directory=mkdtempSync(join(tmpdir(),'adms-bootstrap-')),appOrigin='https://mm.test',wakeToken='b'.repeat(64);
+ const config={serial:'FRESH',url:appOrigin+'/api/biometric-sync',token:'a'.repeat(64)};
+ let devices=[],server;
+ const fetcher=async(url,options)=>{
+  assert.equal(new URL(url).origin,appOrigin);
+  if(new URL(url).pathname==='/api/biometric-receiver-registry'){
+   assert.equal(options.headers.Authorization,'Bearer '+wakeToken);
+   return Response.json(options.method==='POST'?{registered:JSON.parse(options.body).registered.length}:{devices});
+  }
+  return Response.json({stored:0,job:null});
+ };
+ const start=async()=>{server=createCloudTest({connections:[],dataDirectory:directory,appOrigin,wakeToken,fetcher,cloudInterval:999999});server.listen(0,'127.0.0.1');await once(server,'listening');for(let i=0;i<100&&!server.registryStatus().lastSync;i++)await new Promise(r=>setTimeout(r,5));assert.equal(server.registryStatus().lastError,null);return 'http://127.0.0.1:'+server.address().port;};
+ const stop=()=>new Promise(r=>server.close(r));
+ try{
+  const base=await start();assert.deepEqual(await(await fetch(base+'/readyz')).json(),{ok:true,mode:'cloud-registry'});
+  assert.equal((await fetch(base+'/iclock/getrequest?SN=FRESH')).status,503);
+  const health=await(await fetch(base+'/health')).json();assert.deepEqual(health.devices,[]);assert.equal(health.detectedDevices[0].serial,'FRESH');
+  const bad=new WebSocket(base.replace('http:','ws:')+'/device-discovery',{headers:{Authorization:'Bearer '+'c'.repeat(64)}});assert.match((await once(bad,'error'))[0].message,/401/);
+  const socket=new WebSocket(base.replace('http:','ws:')+'/device-discovery',{headers:{Authorization:'Bearer '+wakeToken}});await once(socket,'open');socket.send('{"type":"discover"}');const [raw]=await once(socket,'message');assert.equal(JSON.parse(raw.toString()).devices[0].serial,'FRESH');
+  devices=[{id:1,config,tokenHash:createHash('sha256').update(config.token).digest('hex'),registered:false}];await server.syncRegistry();
+  assert.equal(await(await fetch(base+'/iclock/getrequest?SN=FRESH')).text(),'OK');
+  await stop();const next=await start();assert.equal((await(await fetch(next+'/health')).json()).devices[0].serial,'FRESH');
+ }finally{if(server?.listening)await stop();rmSync(directory,{recursive:true,force:true});}
+});
 const connection={serial:'CLOUDTEST',url:'https://srtecbiometric.vercel.app/api/biometric-sync',token:'a'.repeat(64)};
 test('managed cloud reader receives enrollment immediately on wake and reports completion',async()=>{
  const directory=mkdtempSync(join(tmpdir(),'adms-cloud-enroll-'));
