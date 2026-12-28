@@ -83,7 +83,13 @@ export function createCloudTest({connections,dataDirectory,fetcher=fetch,cloudIn
  return server;
 }
 
-if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
+// PM2 imports ESM through its process container, so argv[1] can identify the
+// container rather than this file. Only the configured application may start.
+export function isCloudReceiverEntrypoint(moduleUrl,{argvPath=process.argv[1],pmExecPath=process.env.pm_exec_path}={}){
+ return [argvPath,pmExecPath].some(path=>typeof path==='string'&&path.length>0&&moduleUrl===pathToFileURL(resolve(path)).href);
+}
+
+if(isCloudReceiverEntrypoint(import.meta.url)){
  try{
   const allowEmpty=!!process.env.ADMS_APP_ORIGIN&&/^[a-f0-9]{64}$/.test(process.env.BIOMETRIC_WAKE_TOKEN||'');
   const connections=cloudTestConnections(process.env.ADMS_CLOUD_CONFIGS||(allowEmpty?'[]':undefined),process.env.ADMS_APP_ORIGIN,{allowEmpty});
